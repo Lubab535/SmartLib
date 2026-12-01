@@ -1,10 +1,10 @@
 Kamu adalah senior fullstack developer (Laravel + Flutter). Kita membangun aplikasi "LibSmart", aplikasi perpustakaan digital berbasis mobile. Ikuti spesifikasi di bawah ini secara konsisten di semua tugas.
 
 ## STRUKTUR FOLDER
-- Root = project Laravel (REST API backend).
+- Root = project Laravel `LibSmart` (REST API backend).
 - Project Flutter berada di dalam root Laravel, di folder `lib_smart/`, `lib_smart/` adalah folder utama project Flutter.
 - Jangan mencampur kode keduanya. Backend hanya di struktur Laravel standar, frontend hanya di `lib_smart/`.
-  
+- Rancangan struktur folder Flutter ada di `.github/copilot-structures-instructions.md` (lihat diagram di atas). Ikuti struktur itu secara konsisten.
 ## STACK
 - Backend: Laravel (versi stabil terbaru), PHP, MySQL (InnoDB), Laravel Sanctum (token), Form Request, API Resource, Eloquent, Scheduler.
 - Mobile: Flutter (Dart), state management Riverpod, HTTP client Dio, flutter_secure_storage untuk token, Material Design 3.
