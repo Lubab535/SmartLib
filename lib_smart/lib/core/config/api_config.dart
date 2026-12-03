@@ -6,17 +6,30 @@ class ApiConfig {
   static final String baseUrl = validateBaseUrl(
     const String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'http://10.0.2.2:8000/api',
     ),
     isRelease: kReleaseMode,
   );
+
+  static String defaultBaseUrlFor({
+    required bool isWeb,
+    required TargetPlatform platform,
+  }) {
+    if (!isWeb && platform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api';
+    }
+
+    return 'http://127.0.0.1:8000/api';
+  }
 
   @visibleForTesting
   static String validateBaseUrl(
     String value, {
     required bool isRelease,
   }) {
-    final uri = Uri.tryParse(value);
+    final resolvedValue = value.trim().isEmpty
+        ? defaultBaseUrlFor(isWeb: kIsWeb, platform: defaultTargetPlatform)
+        : value;
+    final uri = Uri.tryParse(resolvedValue);
     if (uri == null ||
         !uri.hasScheme ||
         uri.host.isEmpty ||
@@ -28,6 +41,6 @@ class ApiConfig {
       throw StateError('Release builds require an HTTPS API_BASE_URL.');
     }
 
-    return value;
+    return resolvedValue;
   }
 }

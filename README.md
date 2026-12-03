@@ -49,10 +49,10 @@ Pastikan backend berjalan. Dari terminal:
 ```powershell
 Set-Location lib_smart
 flutter pub get
-flutter run --dart-define="API_BASE_URL=http://10.0.2.2:8000/api"
+flutter run -d windows
 ```
 
-`10.0.2.2` mengarah ke komputer host dari Android Emulator. Untuk perangkat fisik, gunakan alamat IP host yang dapat dijangkau perangkat. HTTP diizinkan untuk build debug saja; build release memerlukan `API_BASE_URL` ber-HTTPS.
+Default URL otomatis memakai `http://127.0.0.1:8000/api` untuk Windows, desktop, dan web; Android Emulator memakai `http://10.0.2.2:8000/api`. Untuk menjalankan di Android Emulator gunakan `flutter run -d emulator-5554` (ganti dengan ID dari `flutter devices`). Untuk perangkat fisik, set `API_BASE_URL` ke alamat IP komputer yang dapat dijangkau perangkat, dan jalankan Laravel dengan `php artisan serve --host=0.0.0.0`. HTTP hanya digunakan untuk debug; build release memerlukan `API_BASE_URL` ber-HTTPS.
 
 ## Akun demo
 
