@@ -6,7 +6,12 @@ LibSmart adalah aplikasi perpustakaan digital dengan backend REST API Laravel da
 
 Kebutuhan: PHP sesuai `composer.json`, Composer, MySQL, dan ekstensi PHP yang dibutuhkan Laravel.
 
-1. Buat database MySQL bernama `libsmart`.
+1. Pastikan server MySQL berjalan, lalu buat database `libsmart` (misalnya lewat phpMyAdmin/HeidiSQL atau MySQL CLI):
+
+   ```sql
+   CREATE DATABASE libsmart CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
 2. Dari root repository, pasang dependency dan siapkan environment:
 
    ```powershell
@@ -19,11 +24,11 @@ Kebutuhan: PHP sesuai `composer.json`, Composer, MySQL, dan ekstensi PHP yang di
 4. Jalankan migrasi dan data demo, lalu tautkan storage untuk sampul buku:
 
    ```powershell
-   php artisan migrate:fresh --seed
+   php artisan migrate --seed
    php artisan storage:link
    ```
 
-   `migrate:fresh` menghapus semua tabel dan data yang ada sebelum migrasi ulang.
+   Jika ingin menghapus semua tabel dan data terlebih dahulu pada database lokal, gunakan `php artisan migrate:fresh --seed` sebagai pengganti `migrate --seed`.
 5. Jalankan API:
 
    ```powershell
