@@ -35,7 +35,7 @@ Kebutuhan: PHP sesuai `composer.json`, Composer, MySQL, dan ekstensi PHP yang di
    php artisan serve
    ```
 
-   API tersedia di `http://127.0.0.1:8000/api`.
+   API Explorer interaktif tersedia di `http://127.0.0.1:8000/api`. Pilih endpoint untuk mengisi URL dan body, lalu tekan **Kirim request**. Token dari respons login akan dipakai otomatis untuk request berikutnya pada halaman tersebut. Base URL API adalah `http://127.0.0.1:8000/api`.
 6. Di terminal terpisah, jalankan scheduler agar pengingat pinjaman diproses:
 
    ```powershell
