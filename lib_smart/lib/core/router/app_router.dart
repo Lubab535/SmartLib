@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lib_smart/core/theme/app_theme.dart';
+import 'package:lib_smart/features/auth/presentation/screens/login_screen.dart';
+import 'package:lib_smart/features/auth/presentation/screens/register_screen.dart';
+import 'package:lib_smart/features/auth/providers/auth_provider.dart';
+import 'package:lib_smart/features/catalog/presentation/screens/book_detail_screen.dart';
+import 'package:lib_smart/features/catalog/presentation/screens/catalog_screen.dart';
+import 'package:lib_smart/features/catalog/presentation/screens/categories_screen.dart';
+import 'package:lib_smart/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:lib_smart/features/loans/presentation/screens/loan_detail_screen.dart';
+import 'package:lib_smart/features/loans/presentation/screens/loan_history_screen.dart';
+import 'package:lib_smart/features/loans/presentation/screens/loan_request_screen.dart';
+import 'package:lib_smart/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:lib_smart/shared/widgets/error_view.dart';
+import 'package:lib_smart/shared/widgets/loading_view.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: '/splash',
+    redirect: (context, state) {
+      final authState = ref.read(authProvider);
+      final location = state.matchedLocation;
+      final isAuthPage = location == '/login' || location == '/register';
+      final user = authState.asData?.value;
+
+      if (authState.isLoading) {
+        if (location == '/splash' || isAuthPage) {
+          return null;
+        }
+        return '/splash';
+      }
+
+      if (user == null) {
+        if (location == '/splash') {
+          return '/login';
+        }
+        return isAuthPage ? null : '/login';
+      }
+
+      if (location == '/splash' || isAuthPage) {
+        return user.isAdmin ? '/admin/dashboard' : '/dashboard';
+      }
+      if (user.isAdmin && location == '/dashboard') {
+        return '/admin/dashboard';
+      }
+      if (user.isAdmin && location.startsWith('/loans/request/')) {
+        return '/admin/dashboard';
+      }
+      if (!user.isAdmin && location.startsWith('/admin')) {
+        return '/dashboard';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const _SplashScreen(),
+      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/dashboard',
+        builder: (context, state) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: '/admin/dashboard',
+        builder: (context, state) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: '/catalog',
+        builder: (context, state) => CatalogScreen(
+          categoryId: int.tryParse(
+            state.uri.queryParameters['category_id'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/categories',
+        builder: (context, state) => const CategoriesScreen(),
+      ),
+      GoRoute(
+        path: '/books/:itemId',
+        builder: (context, state) => BookDetailScreen(
+          itemId: int.parse(state.pathParameters['itemId']!),
+          isAdmin: ref.read(authProvider).asData?.value?.isAdmin == true,
+        ),
+      ),
+      GoRoute(
+        path: '/loans/request/:itemId',
+        builder: (context, state) => LoanRequestScreen(
+          itemId: int.parse(state.pathParameters['itemId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/loans',
+        builder: (context, state) => const LoanHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/loans/:loanId',
+        builder: (context, state) => LoanDetailScreen(
+          loanId: int.parse(state.pathParameters['loanId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: ErrorView(
+        message: state.error?.toString() ?? 'Halaman tidak ditemukan.',
+      ),
+    ),
+  );
+
+  ref.listen(authProvider, (_, _) {
+    router.refresh();
+  });
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(AppTheme.spacingLarge),
+          child: LoadingView(),
+        ),
+      ),
+    );
+  }
+}
