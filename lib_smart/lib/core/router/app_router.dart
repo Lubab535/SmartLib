@@ -5,6 +5,13 @@ import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/auth/presentation/screens/login_screen.dart';
 import 'package:lib_smart/features/auth/presentation/screens/register_screen.dart';
 import 'package:lib_smart/features/auth/providers/auth_provider.dart';
+import 'package:lib_smart/features/admin/books/data/models/admin_book_model.dart';
+import 'package:lib_smart/features/admin/books/presentation/screens/admin_book_form_screen.dart';
+import 'package:lib_smart/features/admin/books/presentation/screens/admin_books_screen.dart';
+import 'package:lib_smart/features/admin/categories/presentation/screens/admin_categories_screen.dart';
+import 'package:lib_smart/features/admin/loan_requests/presentation/screens/admin_loan_requests_screen.dart';
+import 'package:lib_smart/features/admin/loan_requests/presentation/screens/admin_transactions_screen.dart';
+import 'package:lib_smart/features/admin/returns/presentation/screens/admin_returns_screen.dart';
 import 'package:lib_smart/features/catalog/presentation/screens/book_detail_screen.dart';
 import 'package:lib_smart/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:lib_smart/features/catalog/presentation/screens/categories_screen.dart';
@@ -70,6 +77,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin/dashboard',
         builder: (context, state) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: '/admin/categories',
+        builder: (context, state) => const AdminCategoriesScreen(),
+      ),
+      GoRoute(
+        path: '/admin/books',
+        builder: (context, state) => const AdminBooksScreen(),
+      ),
+      GoRoute(
+        path: '/admin/books/new',
+        builder: (context, state) => const AdminBookFormScreen(),
+      ),
+      GoRoute(
+        path: '/admin/books/:itemId/edit',
+        builder: (context, state) =>
+            AdminBookFormScreen(book: state.extra as AdminBookModel?),
+      ),
+      GoRoute(
+        path: '/admin/loan-requests',
+        builder: (context, state) => const AdminLoanRequestsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/returns',
+        builder: (context, state) => const AdminReturnsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/transactions',
+        builder: (context, state) => const AdminTransactionsScreen(),
       ),
       GoRoute(
         path: '/catalog',

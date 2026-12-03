@@ -7,6 +7,7 @@ import 'package:lib_smart/core/utils/date_formatter.dart';
 import 'package:lib_smart/features/auth/providers/auth_provider.dart';
 import 'package:lib_smart/features/dashboard/data/models/dashboard_model.dart';
 import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
+import 'package:lib_smart/features/dashboard/presentation/widgets/admin_dashboard_actions.dart';
 import 'package:lib_smart/features/dashboard/presentation/widgets/dashboard_action_tile.dart';
 import 'package:lib_smart/shared/widgets/app_button.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
@@ -58,7 +59,9 @@ class DashboardScreen extends ConsumerWidget {
                 _AdminSummary(summary: summary)
               else
                 _UserSummary(summary: summary),
-              if (!isAdmin) ...[
+              if (isAdmin)
+                const AdminDashboardActions()
+              else ...[
                 DashboardActionTile(
                   title: 'Jelajahi katalog buku',
                   icon: Icons.menu_book_outlined,
