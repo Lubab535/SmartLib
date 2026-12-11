@@ -9,7 +9,7 @@ import 'package:lib_smart/features/catalog/providers/catalog_provider.dart';
 import 'package:lib_smart/features/catalog/presentation/widgets/catalog_results.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class CatalogScreen extends ConsumerStatefulWidget {
   const CatalogScreen({this.categoryId, super.key});
@@ -157,7 +157,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ),
           Expanded(
             child: catalog.when(
-              loading: () => const LoadingView(message: 'Memuat buku...'),
+              loading: () => const SkeletonList(),
               error: (error, stackTrace) => ErrorView(
                 message: error is ApiException ? error.message : 'Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.',
                 onRetry: _applyFilters,

@@ -8,7 +8,7 @@ import 'package:lib_smart/features/admin/loan_requests/providers/admin_transacti
 import 'package:lib_smart/features/admin/shared/widgets/confirmation_dialog.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class AdminLoanRequestsScreen extends ConsumerWidget {
   const AdminLoanRequestsScreen({super.key});
@@ -64,9 +64,8 @@ class AdminLoanRequestsScreen extends ConsumerWidget {
       return;
     }
     final message = error is ApiException ? error.message : fallback;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -75,7 +74,7 @@ class AdminLoanRequestsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Pengajuan Peminjaman')),
       body: requests.when(
-        loading: () => const LoadingView(message: 'Memuat pengajuan...'),
+        loading: () => const SkeletonList(),
         error: (error, stackTrace) => ErrorView(
           message: error is ApiException
               ? error.message

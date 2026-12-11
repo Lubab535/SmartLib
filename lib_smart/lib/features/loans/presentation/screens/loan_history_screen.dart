@@ -7,7 +7,7 @@ import 'package:lib_smart/features/loans/providers/loans_provider.dart';
 import 'package:lib_smart/features/loans/presentation/widgets/loan_card.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class LoanHistoryScreen extends ConsumerWidget {
@@ -53,7 +53,7 @@ class LoanHistoryScreen extends ConsumerWidget {
           ),
           Expanded(
             child: loans.when(
-              loading: () => const LoadingView(message: 'Memuat peminjaman...'),
+              loading: () => const SkeletonList(),
               error: (error, stackTrace) => ErrorView(
                 message: error is ApiException
                     ? error.message

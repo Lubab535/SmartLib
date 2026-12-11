@@ -6,7 +6,7 @@ import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/catalog/providers/catalog_provider.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
@@ -17,7 +17,7 @@ class CategoriesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Kategori Buku')),
       body: categories.when(
-        loading: () => const LoadingView(message: 'Memuat kategori...'),
+        loading: () => const SkeletonList(),
         error: (error, stackTrace) => ErrorView(
           message: error is ApiException
               ? error.message
@@ -31,20 +31,22 @@ class CategoriesScreen extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(AppTheme.spacingMedium),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppTheme.spacingSmall),
+            separatorBuilder: (_, _) =>
+                const SizedBox(height: AppTheme.spacingSmall),
             itemBuilder: (context, index) {
               final category = items[index];
               return Card(
                 child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.category_outlined)),
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.category_outlined),
+                  ),
                   title: Text(category.name),
                   subtitle: category.description == null
                       ? null
                       : Text(category.description!),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go(
-                    '/catalog?category_id=${category.id}',
-                  ),
+                  onTap: () =>
+                      context.go('/catalog?category_id=${category.id}'),
                 ),
               );
             },

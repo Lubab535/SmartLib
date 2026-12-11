@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/core/utils/currency_formatter.dart';
 
 class OverdueNotice extends StatelessWidget {
@@ -16,16 +17,18 @@ class OverdueNotice extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(
+        AppTheme.spacingSmall + AppTheme.spacingXSmall,
+      ),
       decoration: BoxDecoration(
         color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.warning_amber, color: scheme.onErrorContainer, size: 20),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppTheme.spacingSmall),
           Expanded(
             child: Text(
               'Terlambat $lateDays hari - estimasi denda ${formatRupiah(estimatedFine)}',

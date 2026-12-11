@@ -20,7 +20,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Menunggu'), findsOneWidget);
     expect(find.text('Dipinjam'), findsOneWidget);
     expect(find.text('Terlambat'), findsOneWidget);
     expect(find.text('Dikembalikan'), findsOneWidget);

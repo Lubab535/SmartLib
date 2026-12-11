@@ -9,7 +9,7 @@ import 'package:lib_smart/features/admin/loan_requests/providers/admin_transacti
 import 'package:lib_smart/features/admin/returns/presentation/widgets/return_loan_dialog.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class AdminReturnsScreen extends ConsumerWidget {
@@ -66,7 +66,7 @@ class AdminReturnsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Pengembalian Buku')),
       body: returns.when(
-        loading: () => const LoadingView(message: 'Memuat pinjaman aktif...'),
+        loading: () => const SkeletonList(),
         error: (error, stackTrace) => ErrorView(
           message: error is ApiException
               ? error.message

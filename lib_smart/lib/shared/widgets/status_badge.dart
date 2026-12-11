@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lib_smart/core/theme/app_colors.dart';
+import 'package:lib_smart/core/theme/app_theme.dart';
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge({required this.status, super.key});
@@ -7,7 +8,7 @@ class StatusBadge extends StatelessWidget {
   final String status;
 
   static const _labels = <String, String>{
-    'pending': 'Pending',
+    'pending': 'Menunggu',
     'borrowed': 'Dipinjam',
     'late': 'Terlambat',
     'returned': 'Dikembalikan',
@@ -16,9 +17,8 @@ class StatusBadge extends StatelessWidget {
 
   static String labelFor(String status) => _labels[status] ?? status;
 
-  static String filterLabelFor(String? status) {
-    return status == null ? 'Semua' : labelFor(status);
-  }
+  static String filterLabelFor(String? status) =>
+      status == null ? 'Semua' : labelFor(status);
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +30,18 @@ class StatusBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spacingMedium - AppTheme.spacingSmall,
+          vertical: AppTheme.spacingXSmall,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(_iconFor(status), size: 14, color: scheme.onPrimaryContainer),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppTheme.spacingXSmall),
             Text(
               labelFor(status),
               style: theme.textTheme.labelSmall?.copyWith(

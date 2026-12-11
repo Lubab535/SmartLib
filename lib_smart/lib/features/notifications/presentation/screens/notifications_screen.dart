@@ -7,7 +7,7 @@ import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
 import 'package:lib_smart/features/notifications/providers/notifications_provider.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -33,7 +33,7 @@ class NotificationsScreen extends ConsumerWidget {
         ),
       ),
       body: notifications.when(
-        loading: () => const LoadingView(message: 'Memuat notifikasi...'),
+        loading: () => const SkeletonList(),
         error: (error, stackTrace) => ErrorView(
           message: error is ApiException
               ? error.message

@@ -9,7 +9,7 @@ import 'package:lib_smart/features/admin/books/providers/admin_books_provider.da
 import 'package:lib_smart/features/admin/shared/widgets/confirmation_dialog.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class AdminBooksScreen extends ConsumerWidget {
   const AdminBooksScreen({super.key});
@@ -35,9 +35,8 @@ class AdminBooksScreen extends ConsumerWidget {
           ? error.message
           : 'Buku belum dapat dihapus.';
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     }
   }
@@ -53,7 +52,7 @@ class AdminBooksScreen extends ConsumerWidget {
         label: const Text('Buku'),
       ),
       body: books.when(
-        loading: () => const LoadingView(message: 'Memuat buku...'),
+        loading: () => const SkeletonList(),
         error: (error, stackTrace) => ErrorView(
           message: error is ApiException
               ? error.message
@@ -79,7 +78,8 @@ class AdminBooksScreen extends ConsumerWidget {
                   return TextButton(
                     onPressed: state.isLoadingMore
                         ? null
-                        : () => ref.read(adminBooksProvider.notifier).loadMore(),
+                        : () =>
+                              ref.read(adminBooksProvider.notifier).loadMore(),
                     child: Text(
                       state.isLoadingMore
                           ? 'Memuat...'
@@ -92,10 +92,8 @@ class AdminBooksScreen extends ConsumerWidget {
                 final book = state.items[index];
                 return AdminBookCard(
                   book: book,
-                  onEdit: () => context.push(
-                    '/admin/books/${book.id}/edit',
-                    extra: book,
-                  ),
+                  onEdit: () =>
+                      context.push('/admin/books/${book.id}/edit', extra: book),
                   onDelete: () => _deleteBook(context, ref, book),
                 );
               },

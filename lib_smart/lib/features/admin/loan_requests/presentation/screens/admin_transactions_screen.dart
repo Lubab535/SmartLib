@@ -6,7 +6,7 @@ import 'package:lib_smart/features/admin/loan_requests/providers/admin_transacti
 import 'package:lib_smart/features/admin/loan_requests/presentation/widgets/admin_transaction_card.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
-import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class AdminTransactionsScreen extends ConsumerStatefulWidget {
@@ -61,7 +61,7 @@ class _AdminTransactionsScreenState
           ),
           Expanded(
             child: transactions.when(
-              loading: () => const LoadingView(message: 'Memuat transaksi...'),
+              loading: () => const SkeletonList(),
               error: (error, stackTrace) => ErrorView(
                 message: error is ApiException
                     ? error.message
