@@ -14,6 +14,14 @@ class TransactionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $isActive = $this->return_date === null
+            && in_array($this->status, ['borrowed', 'late'], true);
+        $effectiveDate = $this->return_date ?? today();
+        $lateDays = $this->due_date !== null && $this->due_date->lt($effectiveDate)
+            ? (int) $this->due_date->diffInDays($effectiveDate)
+            : 0;
+        $isOverdue = $isActive && $lateDays > 0;
+
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
@@ -23,6 +31,11 @@ class TransactionResource extends JsonResource
             'return_date' => $this->return_date?->toDateString(),
             'status' => $this->status,
             'fine_amount' => $this->fine_amount,
+            'is_overdue' => $isOverdue,
+            'late_days' => $lateDays,
+            'estimated_fine' => $this->return_date !== null
+                ? $this->fine_amount
+                : $lateDays * (int) config('library.daily_fine', 1000),
             'details' => TransactionDetailResource::collection($this->whenLoaded('details')),
         ];
     }

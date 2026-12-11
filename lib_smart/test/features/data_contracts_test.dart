@@ -51,6 +51,9 @@ void main() {
           'due_date': '2026-11-10',
           'return_date': '2026-11-12',
           'fine_amount': '2000.00',
+          'is_overdue': false,
+          'late_days': 2,
+          'estimated_fine': '2000.00',
           'details': [
             {
               'item_id': 8,
@@ -68,6 +71,9 @@ void main() {
         expect(loan.statusLabel, 'Terlambat');
         expect(loan.dueDate, DateTime(2026, 11, 10));
         expect(loan.fineAmount, 2000);
+        expect(loan.isOverdue, isFalse);
+        expect(loan.lateDays, 2);
+        expect(loan.estimatedFine, 2000);
         expect(loan.details.single.book?.title, 'Laut Bercerita');
       },
     );

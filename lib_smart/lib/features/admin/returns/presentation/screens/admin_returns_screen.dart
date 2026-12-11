@@ -14,6 +14,8 @@ import 'package:lib_smart/shared/widgets/loading_view.dart';
 class AdminReturnsScreen extends ConsumerWidget {
   const AdminReturnsScreen({super.key});
 
+  static const _activeStatuses = 'borrowed,late';
+
   Future<void> _recordReturn(
     BuildContext context,
     WidgetRef ref,
@@ -24,7 +26,7 @@ class AdminReturnsScreen extends ConsumerWidget {
       builder: (context) => ReturnLoanDialog(
         transaction: transaction,
         onSubmit: (conditions) => ref
-            .read(adminTransactionsProvider('borrowed').notifier)
+            .read(adminTransactionsProvider(_activeStatuses).notifier)
             .recordReturn(
               transactionId: transaction.id,
               conditions: conditions,
@@ -53,9 +55,9 @@ class AdminReturnsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final returns = ref.watch(adminTransactionsProvider('borrowed'));
+    final returns = ref.watch(adminTransactionsProvider(_activeStatuses));
     return Scaffold(
-      appBar: AppBar(title: const Text('Buku Sedang Dipinjam')),
+      appBar: AppBar(title: const Text('Pengembalian Buku')),
       body: returns.when(
         loading: () => const LoadingView(message: 'Memuat pinjaman aktif...'),
         error: (error, stackTrace) => ErrorView(
@@ -63,11 +65,13 @@ class AdminReturnsScreen extends ConsumerWidget {
               ? error.message
               : 'Daftar pinjaman aktif belum dapat dimuat.',
           onRetry: () =>
-              ref.invalidate(adminTransactionsProvider('borrowed')),
+              ref.invalidate(adminTransactionsProvider(_activeStatuses)),
         ),
         data: (state) {
           if (state.items.isEmpty) {
-            return const EmptyView(message: 'Tidak ada buku yang sedang dipinjam.');
+            return const EmptyView(
+              message: 'Tidak ada peminjaman aktif yang perlu dikembalikan.',
+            );
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppTheme.spacingMedium),
@@ -80,13 +84,16 @@ class AdminReturnsScreen extends ConsumerWidget {
                   onPressed: state.isLoadingMore
                       ? null
                       : () => ref
-                            .read(adminTransactionsProvider('borrowed').notifier)
+                            .read(
+                              adminTransactionsProvider(_activeStatuses)
+                                  .notifier,
+                            )
                             .loadMore(),
                   child: Text(
                     state.isLoadingMore
                         ? 'Memuat...'
                         : state.loadMoreError == null
-                        ? 'Muat pinjaman berikutnya'
+                        ? 'Muat transaksi berikutnya'
                         : 'Gagal memuat. Ketuk untuk mencoba lagi.',
                   ),
                 );
@@ -97,8 +104,7 @@ class AdminReturnsScreen extends ConsumerWidget {
                 actions: Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
-                    onPressed: () =>
-                        _recordReturn(context, ref, transaction),
+                    onPressed: () => _recordReturn(context, ref, transaction),
                     icon: const Icon(Icons.assignment_return),
                     label: const Text('Catat Pengembalian'),
                   ),

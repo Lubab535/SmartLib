@@ -57,6 +57,16 @@ class TransactionWorkflowTest extends TestCase
         ]);
 
         $this->travelTo('2026-12-04 08:00:00');
+        $this->artisan('loans:send-reminders')->assertSuccessful();
+
+        $this->actingAs($member)
+            ->getJson("/api/transactions/{$transactionId}")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'late')
+            ->assertJsonPath('data.is_overdue', true)
+            ->assertJsonPath('data.late_days', 2)
+            ->assertJsonPath('data.estimated_fine', 2000);
+
         $this->actingAs($admin)
             ->patchJson("/api/transactions/{$transactionId}/return", [
                 'items' => [
@@ -67,6 +77,9 @@ class TransactionWorkflowTest extends TestCase
             ->assertJsonPath('data.status', 'late')
             ->assertJsonPath('data.return_date', '2026-12-04')
             ->assertJsonPath('data.fine_amount', '2000.00')
+            ->assertJsonPath('data.is_overdue', false)
+            ->assertJsonPath('data.late_days', 2)
+            ->assertJsonPath('data.estimated_fine', '2000.00')
             ->assertJsonPath('data.details.0.return_condition', 'baik');
 
         $this->assertSame(3, $item->refresh()->stock);
@@ -98,7 +111,7 @@ class TransactionWorkflowTest extends TestCase
             ->assertJsonPath('data.active_loans', 0)
             ->assertJsonPath('data.pending_loans', 0)
             ->assertJsonPath('data.nearest_due', null)
-            ->assertJsonPath('data.unread_notifications', 2);
+            ->assertJsonPath('data.unread_notifications', 3);
 
         $this->actingAs($admin)
             ->getJson('/api/dashboard')
@@ -107,11 +120,12 @@ class TransactionWorkflowTest extends TestCase
             ->assertJsonPath('data.total_categories', 1)
             ->assertJsonPath('data.pending_requests', 0)
             ->assertJsonPath('data.borrowed_books', 0)
-            ->assertJsonPath('data.late_transactions', 1);
+            ->assertJsonPath('data.late_transactions', 0);
     }
 
     public function test_request_rejects_insufficient_stock_without_creating_a_loan(): void
     {
+        $this->travelTo('2026-12-01 08:00:00');
         $member = User::factory()->create(['role' => 'user']);
         $category = Category::create(['name' => 'Fiksi']);
         $item = $this->createItem($category, stock: 1);
@@ -304,6 +318,7 @@ class TransactionWorkflowTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $membersPendingLoan = $this->createTransaction($member, 'pending');
         $this->createTransaction($member, 'borrowed');
+        $membersLateLoan = $this->createTransaction($member, 'late');
         $this->createTransaction($otherMember, 'pending');
 
         $this->actingAs($member)
@@ -315,11 +330,20 @@ class TransactionWorkflowTest extends TestCase
         $this->actingAs($admin)
             ->getJson('/api/transactions')
             ->assertOk()
-            ->assertJsonPath('meta.total', 3);
+            ->assertJsonPath('meta.total', 4);
 
         $this->getJson('/api/transactions?status=borrowed')
             ->assertOk()
             ->assertJsonPath('meta.total', 1);
+
+        $this->getJson('/api/transactions?status=borrowed,late')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonFragment(['id' => $membersLateLoan->id]);
+
+        $this->getJson('/api/transactions?status=borrowed,unknown')
+            ->assertUnprocessable()
+            ->assertInvalid(['status.1']);
     }
 
     private function createItem(Category $category, int $stock = 3): Item

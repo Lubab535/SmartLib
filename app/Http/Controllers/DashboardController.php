@@ -24,19 +24,28 @@ class DashboardController extends Controller
                 'borrowed_books' => TransactionDetail::query()
                     ->whereHas(
                         'transaction',
-                        fn (Builder $query): Builder => $query->where('status', 'borrowed'),
+                        fn (Builder $query): Builder => $query
+                            ->whereIn('status', ['borrowed', 'late'])
+                            ->whereNull('return_date'),
                     )
                     ->sum('quantity'),
-                'late_transactions' => Transaction::query()->where('status', 'late')->count(),
+                'late_transactions' => Transaction::query()
+                    ->where('status', 'late')
+                    ->whereNull('return_date')
+                    ->count(),
             ];
         } else {
             $nearestDueTransaction = $user->transactions()
-                ->where('status', 'borrowed')
+                ->whereIn('status', ['borrowed', 'late'])
+                ->whereNull('return_date')
                 ->orderBy('due_date')
                 ->first(['id', 'due_date']);
 
             $data = [
-                'active_loans' => $user->transactions()->where('status', 'borrowed')->count(),
+                'active_loans' => $user->transactions()
+                    ->whereIn('status', ['borrowed', 'late'])
+                    ->whereNull('return_date')
+                    ->count(),
                 'pending_loans' => $user->transactions()->where('status', 'pending')->count(),
                 'nearest_due' => $nearestDueTransaction === null
                     ? null

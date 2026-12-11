@@ -27,7 +27,13 @@ class DashboardControllerTest extends TestCase
         $nearestLoan = $this->createTransaction($member, 'borrowed', '2026-12-02');
         $laterLoan = $this->createTransaction($member, 'borrowed', '2026-12-05');
         $this->createTransaction($member, 'pending', '2026-12-10');
-        $this->createTransaction($member, 'late', '2026-11-30');
+        $overdueLoan = $this->createTransaction($member, 'late', '2026-11-30');
+        $returnedLateLoan = $this->createTransaction(
+            $member,
+            'late',
+            '2026-11-28',
+            '2026-11-30',
+        );
 
         TransactionDetail::create([
             'transaction_id' => $nearestLoan->id,
@@ -38,6 +44,16 @@ class DashboardControllerTest extends TestCase
             'transaction_id' => $laterLoan->id,
             'item_id' => $secondItem->id,
             'quantity' => 3,
+        ]);
+        TransactionDetail::create([
+            'transaction_id' => $overdueLoan->id,
+            'item_id' => $firstItem->id,
+            'quantity' => 4,
+        ]);
+        TransactionDetail::create([
+            'transaction_id' => $returnedLateLoan->id,
+            'item_id' => $secondItem->id,
+            'quantity' => 6,
         ]);
 
         Notification::create([
@@ -57,10 +73,10 @@ class DashboardControllerTest extends TestCase
         $this->actingAs($member)
             ->getJson('/api/dashboard')
             ->assertOk()
-            ->assertJsonPath('data.active_loans', 2)
+            ->assertJsonPath('data.active_loans', 3)
             ->assertJsonPath('data.pending_loans', 1)
-            ->assertJsonPath('data.nearest_due.transaction_id', $nearestLoan->id)
-            ->assertJsonPath('data.nearest_due.due_date', '2026-12-02')
+            ->assertJsonPath('data.nearest_due.transaction_id', $overdueLoan->id)
+            ->assertJsonPath('data.nearest_due.due_date', '2026-11-30')
             ->assertJsonPath('data.unread_notifications', 1);
 
         $this->actingAs($admin)
@@ -69,7 +85,7 @@ class DashboardControllerTest extends TestCase
             ->assertJsonPath('data.total_books', 2)
             ->assertJsonPath('data.total_categories', 1)
             ->assertJsonPath('data.pending_requests', 1)
-            ->assertJsonPath('data.borrowed_books', 5)
+            ->assertJsonPath('data.borrowed_books', 9)
             ->assertJsonPath('data.late_transactions', 1);
     }
 
@@ -86,12 +102,17 @@ class DashboardControllerTest extends TestCase
         ]);
     }
 
-    private function createTransaction(User $member, string $status, string $dueDate): Transaction
-    {
+    private function createTransaction(
+        User $member,
+        string $status,
+        string $dueDate,
+        ?string $returnDate = null,
+    ): Transaction {
         return Transaction::create([
             'user_id' => $member->id,
             'loan_date' => '2026-12-01',
             'due_date' => $dueDate,
+            'return_date' => $returnDate,
             'status' => $status,
             'fine_amount' => 0,
         ]);

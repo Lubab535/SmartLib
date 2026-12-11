@@ -39,9 +39,7 @@ class AdminTransactionDetailModel {
       itemId: itemId is num ? itemId.toInt() : 0,
       quantity: quantity is num ? quantity.toInt() : 0,
       book: item is Map
-          ? AdminTransactionBookModel.fromJson(
-              Map<String, dynamic>.from(item),
-            )
+          ? AdminTransactionBookModel.fromJson(Map<String, dynamic>.from(item))
           : null,
       returnCondition: json['return_condition'] as String?,
     );
@@ -54,6 +52,9 @@ class AdminTransactionModel {
     required this.userId,
     required this.status,
     required this.fineAmount,
+    required this.isOverdue,
+    required this.lateDays,
+    required this.estimatedFine,
     this.loanDate,
     this.dueDate,
     this.returnDate,
@@ -64,6 +65,9 @@ class AdminTransactionModel {
   final int userId;
   final String status;
   final double fineAmount;
+  final bool isOverdue;
+  final int lateDays;
+  final double estimatedFine;
   final DateTime? loanDate;
   final DateTime? dueDate;
   final DateTime? returnDate;
@@ -102,6 +106,9 @@ class AdminTransactionModel {
       userId: userId.toInt(),
       status: json['status'] as String,
       fineAmount: _number(json['fine_amount']),
+      isOverdue: json['is_overdue'] == true,
+      lateDays: _integer(json['late_days']),
+      estimatedFine: _number(json['estimated_fine'] ?? json['fine_amount']),
       loanDate: _date(json['loan_date']),
       dueDate: _date(json['due_date']),
       returnDate: _date(json['return_date']),
@@ -119,6 +126,16 @@ class AdminTransactionModel {
     }
     if (value is String) {
       return double.tryParse(value) ?? 0;
+    }
+    return 0;
+  }
+
+  static int _integer(dynamic value) {
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      return int.tryParse(value) ?? 0;
     }
     return 0;
   }

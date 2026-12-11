@@ -39,6 +39,10 @@ class SendLoanRemindersTest extends TestCase
             'title' => 'Peminjaman terlambat',
             'type' => 'reminder',
         ]);
+        $this->assertDatabaseHas('transactions', [
+            'id' => $alreadyOverdue->id,
+            'status' => 'late',
+        ]);
         $this->assertDatabaseMissing('notifications', [
             'transaction_id' => $pending->id,
         ]);
@@ -52,6 +56,10 @@ class SendLoanRemindersTest extends TestCase
             'transaction_id' => $dueTomorrow->id,
             'title' => 'Peminjaman terlambat',
             'type' => 'reminder',
+        ]);
+        $this->assertDatabaseHas('transactions', [
+            'id' => $dueTomorrow->id,
+            'status' => 'late',
         ]);
     }
 

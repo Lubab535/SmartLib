@@ -7,6 +7,17 @@ use Illuminate\Validation\Rule;
 
 class ListTransactionsRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $status = $this->input('status');
+
+        if (is_string($status)) {
+            $this->merge([
+                'status' => array_map('trim', explode(',', $status)),
+            ]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -21,6 +32,12 @@ class ListTransactionsRequest extends FormRequest
             'status' => [
                 'sometimes',
                 'nullable',
+                'array',
+                'min:1',
+            ],
+            'status.*' => [
+                'required',
+                'string',
                 Rule::in(['pending', 'borrowed', 'returned', 'late', 'rejected']),
             ],
             'page' => ['sometimes', 'integer', 'min:1'],

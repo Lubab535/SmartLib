@@ -47,6 +47,9 @@ class LoanModel {
     required this.id,
     required this.status,
     required this.fineAmount,
+    required this.isOverdue,
+    required this.lateDays,
+    required this.estimatedFine,
     this.loanDate,
     this.dueDate,
     this.returnDate,
@@ -56,6 +59,9 @@ class LoanModel {
   final int id;
   final String status;
   final double fineAmount;
+  final bool isOverdue;
+  final int lateDays;
+  final double estimatedFine;
   final DateTime? loanDate;
   final DateTime? dueDate;
   final DateTime? returnDate;
@@ -77,17 +83,22 @@ class LoanModel {
     }
     final rawDetails = json['details'];
     final details = rawDetails is List
-        ? rawDetails.whereType<Map>().map(
-            (detail) => LoanDetailModel.fromJson(
-              Map<String, dynamic>.from(detail),
-            ),
-          ).toList()
+        ? rawDetails
+              .whereType<Map>()
+              .map(
+                (detail) =>
+                    LoanDetailModel.fromJson(Map<String, dynamic>.from(detail)),
+              )
+              .toList()
         : <LoanDetailModel>[];
 
     return LoanModel(
       id: id.toInt(),
       status: json['status'] as String,
       fineAmount: _number(json['fine_amount']),
+      isOverdue: json['is_overdue'] == true,
+      lateDays: _integer(json['late_days']),
+      estimatedFine: _number(json['estimated_fine'] ?? json['fine_amount']),
       loanDate: _date(json['loan_date']),
       dueDate: _date(json['due_date']),
       returnDate: _date(json['return_date']),
@@ -105,6 +116,16 @@ class LoanModel {
     }
     if (value is String) {
       return double.tryParse(value) ?? 0;
+    }
+    return 0;
+  }
+
+  static int _integer(dynamic value) {
+    if (value is num) {
+      return value.toInt();
+    }
+    if (value is String) {
+      return int.tryParse(value) ?? 0;
     }
     return 0;
   }

@@ -13,6 +13,9 @@ void main() {
         userId: 4,
         status: 'borrowed',
         fineAmount: 0,
+        isOverdue: false,
+        lateDays: 0,
+        estimatedFine: 0,
         details: [
           AdminTransactionDetailModel(
             itemId: 7,

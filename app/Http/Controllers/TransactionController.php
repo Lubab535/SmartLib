@@ -96,7 +96,7 @@ class TransactionController extends Controller
             )
             ->when(
                 filled($filters['status'] ?? null),
-                fn (Builder $query): Builder => $query->where('status', $filters['status']),
+                fn (Builder $query): Builder => $query->whereIn('status', $filters['status']),
             )
             ->latest('id')
             ->paginate($filters['per_page'] ?? 15)
@@ -237,8 +237,13 @@ class TransactionController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($transaction->status !== 'borrowed') {
-                return $this->stateConflict('Hanya transaksi berstatus borrowed yang dapat dikembalikan.');
+            if (
+                ! in_array($transaction->status, ['borrowed', 'late'], true)
+                || $transaction->return_date !== null
+            ) {
+                return $this->stateConflict(
+                    'Hanya transaksi borrowed atau late yang belum dikembalikan yang dapat diproses.',
+                );
             }
 
             $details = $transaction->details()

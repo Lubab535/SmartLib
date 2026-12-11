@@ -63,13 +63,20 @@ class LoanDetailScreen extends ConsumerWidget {
                   ),
                 );
               }),
-            if (transaction.fineAmount > 0)
+            if (transaction.estimatedFine > 0)
               Card(
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: ListTile(
                   leading: const Icon(Icons.warning_amber),
-                  title: const Text('Denda keterlambatan'),
-                  trailing: Text(formatRupiah(transaction.fineAmount)),
+                  title: Text(
+                    transaction.isOverdue
+                        ? 'Estimasi denda keterlambatan'
+                        : 'Denda keterlambatan',
+                  ),
+                  subtitle: transaction.lateDays > 0
+                      ? Text('Terlambat ${transaction.lateDays} hari')
+                      : null,
+                  trailing: Text(formatRupiah(transaction.estimatedFine)),
                 ),
               ),
           ],

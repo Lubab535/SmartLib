@@ -56,6 +56,10 @@ class SendLoanReminders extends Command
                             return false;
                         }
 
+                        if ($isOverdue) {
+                            $lockedTransaction->update(['status' => 'late']);
+                        }
+
                         $title = $isOverdue
                             ? 'Peminjaman terlambat'
                             : 'Pengingat pengembalian';
