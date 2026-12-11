@@ -9,6 +9,7 @@ import 'package:lib_smart/features/auth/data/models/user_model.dart';
 import 'package:lib_smart/features/auth/providers/auth_provider.dart';
 import 'package:lib_smart/features/loans/data/models/loan_model.dart';
 import 'package:lib_smart/features/loans/providers/loans_provider.dart';
+import 'package:lib_smart/shared/widgets/stat_card.dart';
 
 class _MemoryTokenStorage extends TokenStorage {
   @override
@@ -177,6 +178,71 @@ void main() {
     expect(find.text('Jatuh tempo segera'), findsOneWidget);
     expect(find.text('Buku Jatuh Tempo'), findsOneWidget);
     expect(find.textContaining('Terlambat 3 hari'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final width in [360.0, 600.0, 1024.0, 1200.0, 1920.0]) {
+    testWidgets(
+      'dashboard stat cards keep a fixed height at ${width.toInt()}dp',
+      (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 900);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authProvider.overrideWith(_UserAuthNotifier.new),
+              dashboardProvider.overrideWith((ref) async => dashboardSummary),
+              loansProvider.overrideWith(_EmptyLoansNotifier.new),
+            ],
+            child: const App(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final statCards = find.byType(StatCard);
+        expect(statCards, findsNWidgets(3));
+        for (var index = 0; index < 3; index++) {
+          expect(
+            tester.getSize(statCards.at(index)).height,
+            inInclusiveRange(112.0, 128.0),
+          );
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('dashboard stat card fits enlarged system text', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: const Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 320,
+                  height: 128,
+                  child: StatCard(
+                    label: 'Notifikasi belum dibaca',
+                    value: '999',
+                    icon: Icons.notifications_outlined,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byType(StatCard)).height, 128);
     expect(tester.takeException(), isNull);
   });
 

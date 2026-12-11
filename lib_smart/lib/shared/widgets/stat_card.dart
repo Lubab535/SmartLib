@@ -27,8 +27,7 @@ class StatCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spacingMedium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
@@ -36,7 +35,7 @@ class StatCard extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: SizedBox.square(
-                dimension: AppTheme.spacingXLarge,
+                dimension: AppTheme.spacingXLarge + AppTheme.spacingMedium,
                 child: Icon(
                   icon,
                   size: AppTheme.spacingMedium + AppTheme.spacingXSmall,
@@ -44,22 +43,30 @@ class StatCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppTheme.spacingMedium),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: Theme.of(context).textTheme.headlineSmall,
+            const SizedBox(width: AppTheme.spacingSmall),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      value,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: AppTheme.spacingXSmall),
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ],
         ),

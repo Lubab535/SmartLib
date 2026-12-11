@@ -15,6 +15,12 @@ class AppTheme {
   static const double radiusXLarge = 24;
   static const double radiusPill = 100;
   static const double buttonHeight = 52;
+  static const double dashboardStatMaxCrossAxisExtent = 340;
+  static const double dashboardStatMainAxisExtent = 128;
+  static const double quickActionMaxCrossAxisExtent = 160;
+  static const double quickActionMainAxisExtent = 120;
+  static const double catalogBookMaxCrossAxisExtent = 200;
+  static const double catalogBookTextAreaHeight = 104;
 
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);

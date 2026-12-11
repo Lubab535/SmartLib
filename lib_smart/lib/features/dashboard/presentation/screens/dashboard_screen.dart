@@ -11,6 +11,7 @@ import 'package:lib_smart/features/dashboard/presentation/widgets/upcoming_loans
 import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/responsive_body.dart';
 import 'package:lib_smart/shared/widgets/section_header.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -24,23 +25,23 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Beranda')),
-      body: dashboard.when(
-        loading: () => const LoadingView(message: 'Memuat ringkasan...'),
-        error: (error, stackTrace) => ErrorView(
-          message: error is ApiException
-              ? error.message
-              : 'Dashboard belum dapat dimuat. Periksa koneksi lalu coba lagi.',
-          onRetry: () => ref.invalidate(dashboardProvider),
-        ),
-        data: (summary) => RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(dashboardProvider);
-            await ref.read(dashboardProvider.future);
-          },
-          child: _DashboardContent(
-            name: user?.name ?? '',
-            isAdmin: isAdmin,
-            summary: summary,
+      body: ResponsiveBody(
+        child: dashboard.when(
+          loading: () => const LoadingView(message: 'Memuat ringkasan...'),
+          error: (error, stackTrace) => ErrorView(
+            message: error is ApiException ? error.message : 'Dashboard belum dapat dimuat. Periksa koneksi lalu coba lagi.',
+            onRetry: () => ref.invalidate(dashboardProvider),
+          ),
+          data: (summary) => RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(dashboardProvider);
+              await ref.read(dashboardProvider.future);
+            },
+            child: _DashboardContent(
+              name: user?.name ?? '',
+              isAdmin: isAdmin,
+              summary: summary,
+            ),
           ),
         ),
       ),
@@ -62,7 +63,7 @@ class _DashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(AppTheme.spacingMedium),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingMedium),
       children: [
         DashboardHeroCard(name: name, isAdmin: isAdmin, summary: summary),
         const SizedBox(height: AppTheme.spacingLarge),

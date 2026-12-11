@@ -18,32 +18,46 @@ class BookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isGrid) {
-      return Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: BookCoverImage(imageUrl: item.coverUrl, fit: BoxFit.cover),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppTheme.spacingSmall),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall,
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppTheme.catalogBookMaxCrossAxisExtent,
+          ),
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AspectRatio(
+                    aspectRatio: 3 / 4,
+                    child: BookCoverImage(
+                      imageUrl: item.coverUrl,
+                      fit: BoxFit.cover,
                     ),
-                    _BookInfo(item: item),
-                  ],
-                ),
+                  ),
+                  SizedBox(
+                    height: AppTheme.catalogBookTextAreaHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppTheme.spacingSmall),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          _BookInfo(item: item),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );

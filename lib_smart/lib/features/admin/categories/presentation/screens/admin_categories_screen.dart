@@ -8,6 +8,7 @@ import 'package:lib_smart/features/admin/shared/data/models/admin_category_model
 import 'package:lib_smart/features/admin/shared/widgets/confirmation_dialog.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
+import 'package:lib_smart/shared/widgets/responsive_body.dart';
 import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class AdminCategoriesScreen extends ConsumerWidget {
@@ -84,51 +85,56 @@ class AdminCategoriesScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: const Text('Kategori'),
       ),
-      body: categories.when(
-        loading: () => const SkeletonList(),
-        error: (error, stackTrace) => ErrorView(
-          message: error is ApiException
-              ? error.message
-              : 'Kategori belum dapat dimuat.',
-          onRetry: () => ref.invalidate(adminCategoriesProvider),
-        ),
-        data: (items) {
-          if (items.isEmpty) {
-            return const EmptyView(message: 'Belum ada kategori.');
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppTheme.spacingMedium),
-            itemCount: items.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppTheme.spacingSmall),
-            itemBuilder: (context, index) {
-              final category = items[index];
-              return Card(
-                child: ListTile(
-                  title: Text(category.name),
-                  subtitle: category.description == null
-                      ? null
-                      : Text(category.description!),
-                  trailing: Wrap(
-                    children: [
-                      IconButton(
-                        tooltip: 'Edit kategori',
-                        onPressed: () => _editCategory(context, ref, category),
-                        icon: const Icon(Icons.edit_outlined),
-                      ),
-                      IconButton(
-                        tooltip: 'Hapus kategori',
-                        onPressed: () =>
-                            _deleteCategory(context, ref, category),
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                    ],
+      body: ResponsiveBody(
+        child: categories.when(
+          loading: () => const SkeletonList(),
+          error: (error, stackTrace) => ErrorView(
+            message: error is ApiException
+                ? error.message
+                : 'Kategori belum dapat dimuat.',
+            onRetry: () => ref.invalidate(adminCategoriesProvider),
+          ),
+          data: (items) {
+            if (items.isEmpty) {
+              return const EmptyView(message: 'Belum ada kategori.');
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.symmetric(
+                vertical: AppTheme.spacingMedium,
+              ),
+              itemCount: items.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppTheme.spacingSmall),
+              itemBuilder: (context, index) {
+                final category = items[index];
+                return Card(
+                  child: ListTile(
+                    title: Text(category.name),
+                    subtitle: category.description == null
+                        ? null
+                        : Text(category.description!),
+                    trailing: Wrap(
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit kategori',
+                          onPressed: () =>
+                              _editCategory(context, ref, category),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                        IconButton(
+                          tooltip: 'Hapus kategori',
+                          onPressed: () =>
+                              _deleteCategory(context, ref, category),
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
-          );
-        },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

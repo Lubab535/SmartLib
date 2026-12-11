@@ -9,6 +9,7 @@ import 'package:lib_smart/features/catalog/providers/catalog_provider.dart';
 import 'package:lib_smart/features/catalog/presentation/widgets/catalog_results.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
+import 'package:lib_smart/shared/widgets/responsive_body.dart';
 import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class CatalogScreen extends ConsumerStatefulWidget {
@@ -95,45 +96,37 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppTheme.spacingMedium,
-              AppTheme.spacingSmall,
-              AppTheme.spacingMedium,
-              0,
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _scheduleSearch,
-              decoration: InputDecoration(
-                labelText: 'Cari judul atau penulis',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  tooltip: 'Hapus pencarian',
-                  onPressed: () {
-                    _searchController.clear();
-                    _applyFilters();
-                  },
-                  icon: const Icon(Icons.clear),
+      body: ResponsiveBody(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: AppTheme.spacingSmall),
+              child: TextField(
+                controller: _searchController,
+                onChanged: _scheduleSearch,
+                decoration: InputDecoration(
+                  labelText: 'Cari judul atau penulis',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    tooltip: 'Hapus pencarian',
+                    onPressed: () {
+                      _searchController.clear();
+                      _applyFilters();
+                    },
+                    icon: const Icon(Icons.clear),
+                  ),
                 ),
               ),
             ),
-          ),
-          categories.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (_, _) => TextButton(
-              onPressed: () => ref.invalidate(categoriesProvider),
-              child: const Text(
-                'Kategori belum dapat dimuat. Ketuk untuk mencoba lagi.',
+            categories.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (_, _) => TextButton(
+                onPressed: () => ref.invalidate(categoriesProvider),
+                child: const Text(
+                  'Kategori belum dapat dimuat. Ketuk untuk mencoba lagi.',
+                ),
               ),
-            ),
-            data: (items) => Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.spacingMedium,
-              ),
-              child: DropdownButtonFormField<int?>(
+              data: (items) => DropdownButtonFormField<int?>(
                 initialValue: _selectedCategoryId,
                 decoration: const InputDecoration(labelText: 'Semua kategori'),
                 items: [
@@ -154,32 +147,32 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                 },
               ),
             ),
-          ),
-          Expanded(
-            child: catalog.when(
-              loading: () => const SkeletonList(),
-              error: (error, stackTrace) => ErrorView(
-                message: error is ApiException ? error.message : 'Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.',
-                onRetry: _applyFilters,
-              ),
-              data: (state) {
-                if (state.items.isEmpty) {
-                  return const EmptyView(
-                    message: 'Buku tidak ditemukan. Coba kata kunci atau kategori lain.',
+            Expanded(
+              child: catalog.when(
+                loading: () => const SkeletonList(),
+                error: (error, stackTrace) => ErrorView(
+                  message: error is ApiException ? error.message : 'Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.',
+                  onRetry: _applyFilters,
+                ),
+                data: (state) {
+                  if (state.items.isEmpty) {
+                    return const EmptyView(
+                      message: 'Buku tidak ditemukan. Coba kata kunci atau kategori lain.',
+                    );
+                  }
+                  return CatalogResults(
+                    state: state,
+                    controller: _scrollController,
+                    isGrid: _isGrid,
+                    onLoadMore: () => ref
+                        .read(catalogProvider(widget.categoryId).notifier)
+                        .loadMore(),
                   );
-                }
-                return CatalogResults(
-                  state: state,
-                  controller: _scrollController,
-                  isGrid: _isGrid,
-                  onLoadMore: () => ref
-                      .read(catalogProvider(widget.categoryId).notifier)
-                      .loadMore(),
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

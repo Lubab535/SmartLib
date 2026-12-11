@@ -5,6 +5,7 @@ import 'package:lib_smart/features/auth/providers/auth_provider.dart';
 import 'package:lib_smart/shared/widgets/app_button.dart';
 import 'package:lib_smart/shared/widgets/app_card.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/responsive_body.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -49,7 +50,7 @@ class ProfileScreen extends ConsumerWidget {
     if (user == null) {
       return const Scaffold(
         appBar: _ProfileAppBar(),
-        body: Center(child: LoadingView()),
+        body: ResponsiveBody(child: LoadingView()),
       );
     }
 
@@ -63,46 +64,48 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: _ProfileAppBar(isAdmin: user.isAdmin),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacingLarge),
-        children: [
-          CircleAvatar(
-            radius: AppTheme.spacingXLarge,
-            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-            child: Text(
-              initials,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
+      body: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingLarge),
+          children: [
+            CircleAvatar(
+              radius: AppTheme.spacingXLarge,
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              child: Text(
+                initials,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppTheme.spacingMedium),
-          Text(
-            user.name,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: AppTheme.spacingLarge),
-          AppCard(
-            child: Column(
-              children: [
-                _ProfileField(label: 'Nama', value: user.name),
-                const Divider(height: AppTheme.spacingLarge),
-                _ProfileField(label: 'Email', value: user.email),
-                const Divider(height: AppTheme.spacingLarge),
-                _ProfileField(
-                  label: 'Peran',
-                  value: user.isAdmin ? 'Pustakawan (Admin)' : 'Anggota',
-                ),
-              ],
+            const SizedBox(height: AppTheme.spacingMedium),
+            Text(
+              user.name,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-          ),
-          const SizedBox(height: AppTheme.spacingLarge),
-          AppButton(
-            label: 'Keluar',
-            onPressed: () => _confirmLogout(context, ref),
-          ),
-        ],
+            const SizedBox(height: AppTheme.spacingLarge),
+            AppCard(
+              child: Column(
+                children: [
+                  _ProfileField(label: 'Nama', value: user.name),
+                  const Divider(height: AppTheme.spacingLarge),
+                  _ProfileField(label: 'Email', value: user.email),
+                  const Divider(height: AppTheme.spacingLarge),
+                  _ProfileField(
+                    label: 'Peran',
+                    value: user.isAdmin ? 'Pustakawan (Admin)' : 'Anggota',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingLarge),
+            AppButton(
+              label: 'Keluar',
+              onPressed: () => _confirmLogout(context, ref),
+            ),
+          ],
+        ),
       ),
     );
   }

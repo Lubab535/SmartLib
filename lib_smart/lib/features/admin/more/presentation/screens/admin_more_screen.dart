@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
+import 'package:lib_smart/shared/widgets/responsive_body.dart';
 
 class AdminMoreScreen extends StatelessWidget {
   const AdminMoreScreen({super.key});
@@ -9,28 +10,30 @@ class AdminMoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Lainnya')),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacingMedium),
-        children: const [
-          _MoreAction(
-            title: 'Kategori',
-            subtitle: 'Kelola kategori koleksi',
-            icon: Icons.category_outlined,
-            route: '/admin/categories',
-          ),
-          _MoreAction(
-            title: 'Pengajuan peminjaman',
-            subtitle: 'Tinjau dan proses pengajuan',
-            icon: Icons.pending_actions,
-            route: '/admin/loan-requests',
-          ),
-          _MoreAction(
-            title: 'Profil',
-            subtitle: 'Informasi akun dan keluar',
-            icon: Icons.person_outline,
-            route: '/profile',
-          ),
-        ],
+      body: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingMedium),
+          children: const [
+            _MoreAction(
+              title: 'Kategori',
+              subtitle: 'Kelola kategori koleksi',
+              icon: Icons.category_outlined,
+              route: '/admin/categories',
+            ),
+            _MoreAction(
+              title: 'Pengajuan peminjaman',
+              subtitle: 'Tinjau dan proses pengajuan',
+              icon: Icons.pending_actions,
+              route: '/admin/loan-requests',
+            ),
+            _MoreAction(
+              title: 'Profil',
+              subtitle: 'Informasi akun dan keluar',
+              icon: Icons.person_outline,
+              route: '/profile',
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -9,6 +9,7 @@ import 'package:lib_smart/features/admin/books/providers/admin_books_provider.da
 import 'package:lib_smart/features/admin/shared/widgets/confirmation_dialog.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
+import 'package:lib_smart/shared/widgets/responsive_body.dart';
 import 'package:lib_smart/shared/widgets/skeleton_box.dart';
 
 class AdminBooksScreen extends ConsumerWidget {
@@ -51,55 +52,62 @@ class AdminBooksScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: const Text('Buku'),
       ),
-      body: books.when(
-        loading: () => const SkeletonList(),
-        error: (error, stackTrace) => ErrorView(
-          message: error is ApiException
-              ? error.message
-              : 'Daftar buku belum dapat dimuat.',
-          onRetry: () => ref.invalidate(adminBooksProvider),
-        ),
-        data: (state) {
-          if (state.items.isEmpty) {
-            return const EmptyView(message: 'Belum ada buku di katalog.');
-          }
-          return RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(adminBooksProvider);
-              await ref.read(adminBooksProvider.future);
-            },
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppTheme.spacingMedium),
-              itemCount: state.items.length + (state.hasMore ? 1 : 0),
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppTheme.spacingSmall),
-              itemBuilder: (context, index) {
-                if (index >= state.items.length) {
-                  return TextButton(
-                    onPressed: state.isLoadingMore
-                        ? null
-                        : () =>
-                              ref.read(adminBooksProvider.notifier).loadMore(),
-                    child: Text(
-                      state.isLoadingMore
-                          ? 'Memuat...'
-                          : state.loadMoreError == null
-                          ? 'Muat buku berikutnya'
-                          : 'Gagal memuat. Ketuk untuk mencoba lagi.',
-                    ),
-                  );
-                }
-                final book = state.items[index];
-                return AdminBookCard(
-                  book: book,
-                  onEdit: () =>
-                      context.push('/admin/books/${book.id}/edit', extra: book),
-                  onDelete: () => _deleteBook(context, ref, book),
-                );
+      body: ResponsiveBody(
+        child: books.when(
+          loading: () => const SkeletonList(),
+          error: (error, stackTrace) => ErrorView(
+            message: error is ApiException
+                ? error.message
+                : 'Daftar buku belum dapat dimuat.',
+            onRetry: () => ref.invalidate(adminBooksProvider),
+          ),
+          data: (state) {
+            if (state.items.isEmpty) {
+              return const EmptyView(message: 'Belum ada buku di katalog.');
+            }
+            return RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(adminBooksProvider);
+                await ref.read(adminBooksProvider.future);
               },
-            ),
-          );
-        },
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppTheme.spacingMedium,
+                ),
+                itemCount: state.items.length + (state.hasMore ? 1 : 0),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppTheme.spacingSmall),
+                itemBuilder: (context, index) {
+                  if (index >= state.items.length) {
+                    return TextButton(
+                      onPressed: state.isLoadingMore
+                          ? null
+                          : () => ref
+                                .read(adminBooksProvider.notifier)
+                                .loadMore(),
+                      child: Text(
+                        state.isLoadingMore
+                            ? 'Memuat...'
+                            : state.loadMoreError == null
+                            ? 'Muat buku berikutnya'
+                            : 'Gagal memuat. Ketuk untuk mencoba lagi.',
+                      ),
+                    );
+                  }
+                  final book = state.items[index];
+                  return AdminBookCard(
+                    book: book,
+                    onEdit: () => context.push(
+                      '/admin/books/${book.id}/edit',
+                      extra: book,
+                    ),
+                    onDelete: () => _deleteBook(context, ref, book),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

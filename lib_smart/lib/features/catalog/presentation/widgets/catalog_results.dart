@@ -23,24 +23,38 @@ class CatalogResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = state.items.length + (state.hasMore ? 1 : 0);
     if (isGrid) {
-      return GridView.builder(
-        controller: controller,
-        padding: const EdgeInsets.all(AppTheme.spacingSmall),
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 230,
-          mainAxisExtent: 290,
-          crossAxisSpacing: AppTheme.spacingSmall,
-          mainAxisSpacing: AppTheme.spacingSmall,
-        ),
-        itemCount: count,
-        itemBuilder: (context, index) => index >= state.items.length
-            ? _loadMoreFooter()
-            : _bookCard(context, state.items[index]),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          const maxCrossAxisExtent = AppTheme.catalogBookMaxCrossAxisExtent;
+          const spacing = AppTheme.spacingSmall;
+          const textAreaHeight = AppTheme.catalogBookTextAreaHeight;
+          final crossAxisCount =
+              (constraints.maxWidth / (maxCrossAxisExtent + spacing)).ceil();
+          final itemWidth =
+              (constraints.maxWidth - spacing * (crossAxisCount - 1)) /
+              crossAxisCount;
+          final itemHeight = itemWidth * 4 / 3 + textAreaHeight;
+
+          return GridView.builder(
+            controller: controller,
+            padding: const EdgeInsets.symmetric(vertical: spacing),
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: maxCrossAxisExtent,
+              crossAxisSpacing: spacing,
+              mainAxisSpacing: spacing,
+              mainAxisExtent: itemHeight,
+            ),
+            itemCount: count,
+            itemBuilder: (context, index) => index >= state.items.length
+                ? _loadMoreFooter()
+                : _bookCard(context, state.items[index]),
+          );
+        },
       );
     }
     return ListView.builder(
       controller: controller,
-      padding: const EdgeInsets.all(AppTheme.spacingMedium),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingMedium),
       itemCount: count,
       itemBuilder: (context, index) => index >= state.items.length
           ? _loadMoreFooter()

@@ -69,11 +69,11 @@ class DashboardStatsGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: stats.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: AppTheme.dashboardStatMaxCrossAxisExtent,
+        mainAxisExtent: AppTheme.dashboardStatMainAxisExtent,
         crossAxisSpacing: AppTheme.spacingSmall,
         mainAxisSpacing: AppTheme.spacingSmall,
-        childAspectRatio: 0.96,
       ),
       itemBuilder: (context, index) {
         final stat = stats[index];

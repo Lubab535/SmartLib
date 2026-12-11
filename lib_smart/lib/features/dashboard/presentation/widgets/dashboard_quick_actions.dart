@@ -29,11 +29,11 @@ class DashboardQuickActions extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: actions.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: AppTheme.quickActionMaxCrossAxisExtent,
+        mainAxisExtent: AppTheme.quickActionMainAxisExtent,
         crossAxisSpacing: AppTheme.spacingSmall,
         mainAxisSpacing: AppTheme.spacingSmall,
-        childAspectRatio: 0.9,
       ),
       itemBuilder: (context, index) {
         final action = actions[index];
