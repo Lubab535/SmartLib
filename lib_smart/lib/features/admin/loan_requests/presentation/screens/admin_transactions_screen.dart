@@ -7,6 +7,7 @@ import 'package:lib_smart/features/admin/loan_requests/presentation/widgets/admi
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class AdminTransactionsScreen extends ConsumerStatefulWidget {
   const AdminTransactionsScreen({super.key});
@@ -18,40 +19,44 @@ class AdminTransactionsScreen extends ConsumerStatefulWidget {
 
 class _AdminTransactionsScreenState
     extends ConsumerState<AdminTransactionsScreen> {
-  static const _statuses = <String, String>{
-    '': 'Semua status',
-    'pending': 'Menunggu persetujuan',
-    'borrowed': 'Sedang dipinjam',
-    'returned': 'Dikembalikan',
-    'late': 'Terlambat',
-    'rejected': 'Ditolak',
-  };
+  static const _statuses = <String?>[
+    null,
+    'pending',
+    'borrowed',
+    'late',
+    'returned',
+    'rejected',
+  ];
 
-  String _selectedStatus = '';
+  String? _selectedStatus;
 
   @override
   Widget build(BuildContext context) {
-    final status = _selectedStatus.isEmpty ? null : _selectedStatus;
+    final status = _selectedStatus;
     final transactions = ref.watch(adminTransactionsProvider(status));
     return Scaffold(
       appBar: AppBar(title: const Text('Semua Transaksi')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spacingMedium),
-            child: DropdownButtonFormField<String>(
-              initialValue: _selectedStatus,
-              decoration: const InputDecoration(labelText: 'Filter status'),
-              items: _statuses.entries
-                  .map(
-                    (entry) => DropdownMenuItem(
-                      value: entry.key,
-                      child: Text(entry.value),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spacingMedium,
+              vertical: AppTheme.spacingSmall,
+            ),
+            child: Row(
+              children: _statuses.map((status) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: AppTheme.spacingSmall),
+                  child: ChoiceChip(
+                    label: Text(StatusBadge.filterLabelFor(status)),
+                    selected: _selectedStatus == status,
+                    onSelected: (selected) => setState(
+                      () => _selectedStatus = selected ? status : null,
                     ),
-                  )
-                  .toList(),
-              onChanged: (value) =>
-                  setState(() => _selectedStatus = value ?? ''),
+                  ),
+                );
+              }).toList(),
             ),
           ),
           Expanded(

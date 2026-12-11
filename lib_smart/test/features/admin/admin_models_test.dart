@@ -30,6 +30,9 @@ void main() {
       'due_date': '2026-11-05',
       'return_date': '2026-11-08',
       'fine_amount': '3000.00',
+      'is_overdue': false,
+      'late_days': 3,
+      'estimated_fine': '3000.00',
       'details': [
         {
           'item_id': 7,
@@ -45,8 +48,26 @@ void main() {
     });
 
     expect(transaction.userId, 4);
-    expect(transaction.statusLabel, 'Terlambat');
+    expect(transaction.status, 'late');
     expect(transaction.fineAmount, 3000);
+    expect(transaction.isOverdue, isFalse);
+    expect(transaction.lateDays, 3);
+    expect(transaction.estimatedFine, 3000);
     expect(transaction.details.single.book?.title, 'Bumi Manusia');
+  });
+
+  test('admin transaction overdue fields default when API values are null', () {
+    final transaction = AdminTransactionModel.fromJson({
+      'id': 12,
+      'user_id': 4,
+      'status': 'late',
+      'is_overdue': null,
+      'late_days': null,
+      'estimated_fine': null,
+    });
+
+    expect(transaction.isOverdue, isFalse);
+    expect(transaction.lateDays, 0);
+    expect(transaction.estimatedFine, 0);
   });
 }

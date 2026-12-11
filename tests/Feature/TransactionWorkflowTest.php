@@ -319,6 +319,7 @@ class TransactionWorkflowTest extends TestCase
         $membersPendingLoan = $this->createTransaction($member, 'pending');
         $this->createTransaction($member, 'borrowed');
         $membersLateLoan = $this->createTransaction($member, 'late');
+        $this->createTransaction($member, 'late', returnDate: '2026-12-01');
         $this->createTransaction($otherMember, 'pending');
 
         $this->actingAs($member)
@@ -330,7 +331,7 @@ class TransactionWorkflowTest extends TestCase
         $this->actingAs($admin)
             ->getJson('/api/transactions')
             ->assertOk()
-            ->assertJsonPath('meta.total', 4);
+            ->assertJsonPath('meta.total', 5);
 
         $this->getJson('/api/transactions?status=borrowed')
             ->assertOk()
@@ -339,7 +340,7 @@ class TransactionWorkflowTest extends TestCase
         $this->getJson('/api/transactions?status=borrowed,late')
             ->assertOk()
             ->assertJsonPath('meta.total', 2)
-            ->assertJsonFragment(['id' => $membersLateLoan->id]);
+            ->assertJsonPath('data.0.id', $membersLateLoan->id);
 
         $this->getJson('/api/transactions?status=borrowed,unknown')
             ->assertUnprocessable()
@@ -359,12 +360,16 @@ class TransactionWorkflowTest extends TestCase
         ]);
     }
 
-    private function createTransaction(User $member, string $status): Transaction
-    {
+    private function createTransaction(
+        User $member,
+        string $status,
+        ?string $returnDate = null,
+    ): Transaction {
         return Transaction::create([
             'user_id' => $member->id,
             'loan_date' => today()->toDateString(),
             'due_date' => today()->addDay()->toDateString(),
+            'return_date' => $returnDate,
             'status' => $status,
             'fine_amount' => 0,
         ]);

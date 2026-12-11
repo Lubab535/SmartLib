@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
-import 'package:lib_smart/core/utils/currency_formatter.dart';
 import 'package:lib_smart/core/utils/date_formatter.dart';
 import 'package:lib_smart/features/admin/loan_requests/data/models/admin_transaction_model.dart';
+import 'package:lib_smart/shared/widgets/overdue_notice.dart';
+import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class AdminTransactionCard extends StatelessWidget {
   const AdminTransactionCard({
@@ -27,18 +28,39 @@ class AdminTransactionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: Text(
-                'Transaksi #${transaction.id} • Anggota #${transaction.userId}\n'
-                'Status: ${transaction.statusLabel}\n'
-                'Jatuh tempo: ${transaction.dueDate == null ? '-' : formatDate(transaction.dueDate!)}'
-                '${transaction.isOverdue ? '\nTerlambat ${transaction.lateDays} hari • Estimasi denda ${formatRupiah(transaction.estimatedFine)}' : ''}',
-              ),
-              isThreeLine: true,
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            ?actions,
+            const SizedBox(height: AppTheme.spacingSmall),
+            Wrap(
+              spacing: AppTheme.spacingSmall,
+              runSpacing: AppTheme.spacingSmall,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                StatusBadge(status: transaction.status),
+                Text(
+                  'Transaksi #${transaction.id} • Anggota #${transaction.userId}',
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spacingSmall),
+            Text(
+              'Jatuh tempo: ${transaction.dueDate == null ? '-' : formatDate(transaction.dueDate!)}',
+            ),
+            if (transaction.isOverdue && transaction.returnDate == null) ...[
+              const SizedBox(height: AppTheme.spacingSmall),
+              OverdueNotice(
+                lateDays: transaction.lateDays,
+                estimatedFine: transaction.estimatedFine,
+              ),
+            ],
+            if (actions != null) ...[
+              const SizedBox(height: AppTheme.spacingSmall),
+              actions!,
+            ],
           ],
         ),
       ),

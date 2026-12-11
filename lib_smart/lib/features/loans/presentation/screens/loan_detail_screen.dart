@@ -9,6 +9,8 @@ import 'package:lib_smart/shared/widgets/book_cover_image.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/overdue_notice.dart';
+import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class LoanDetailScreen extends ConsumerWidget {
   const LoanDetailScreen({required this.loanId, super.key});
@@ -32,14 +34,28 @@ class LoanDetailScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(AppTheme.spacingMedium),
           children: [
             Card(
-              child: ListTile(
-                title: Text('Status: ${transaction.statusLabel}'),
-                subtitle: Text(
-                  'Tanggal pinjam: ${transaction.loanDate == null ? '-' : formatDate(transaction.loanDate!)}\n'
-                  'Jatuh tempo: ${transaction.dueDate == null ? '-' : formatDate(transaction.dueDate!)}\n'
-                  'Tanggal kembali: ${transaction.returnDate == null ? '-' : formatDate(transaction.returnDate!)}',
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spacingMedium),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    StatusBadge(status: transaction.status),
+                    const SizedBox(height: AppTheme.spacingSmall),
+                    Text(
+                      'Tanggal pinjam: ${transaction.loanDate == null ? '-' : formatDate(transaction.loanDate!)}\n'
+                      'Jatuh tempo: ${transaction.dueDate == null ? '-' : formatDate(transaction.dueDate!)}\n'
+                      'Tanggal kembali: ${transaction.returnDate == null ? '-' : formatDate(transaction.returnDate!)}',
+                    ),
+                    if (transaction.isOverdue &&
+                        transaction.returnDate == null) ...[
+                      const SizedBox(height: AppTheme.spacingSmall),
+                      OverdueNotice(
+                        lateDays: transaction.lateDays,
+                        estimatedFine: transaction.estimatedFine,
+                      ),
+                    ],
+                  ],
                 ),
-                isThreeLine: true,
               ),
             ),
             if (transaction.details.isEmpty)
@@ -63,20 +79,16 @@ class LoanDetailScreen extends ConsumerWidget {
                   ),
                 );
               }),
-            if (transaction.estimatedFine > 0)
+            if (!transaction.isOverdue && transaction.fineAmount > 0)
               Card(
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: ListTile(
                   leading: const Icon(Icons.warning_amber),
-                  title: Text(
-                    transaction.isOverdue
-                        ? 'Estimasi denda keterlambatan'
-                        : 'Denda keterlambatan',
-                  ),
+                  title: const Text('Denda keterlambatan'),
                   subtitle: transaction.lateDays > 0
                       ? Text('Terlambat ${transaction.lateDays} hari')
                       : null,
-                  trailing: Text(formatRupiah(transaction.estimatedFine)),
+                  trailing: Text(formatRupiah(transaction.fineAmount)),
                 ),
               ),
           ],

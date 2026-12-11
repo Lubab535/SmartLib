@@ -88,6 +88,10 @@ class TransactionController extends Controller
     {
         $user = $request->user();
         $filters = $request->validated();
+        $statusFilters = $filters['status'] ?? [];
+        sort($statusFilters);
+        $isActiveLoanFilter = $statusFilters === ['borrowed', 'late'];
+
         $transactions = Transaction::query()
             ->with('details.item.category')
             ->when(
@@ -97,6 +101,12 @@ class TransactionController extends Controller
             ->when(
                 filled($filters['status'] ?? null),
                 fn (Builder $query): Builder => $query->whereIn('status', $filters['status']),
+            )
+            ->when(
+                $isActiveLoanFilter,
+                fn (Builder $query): Builder => $query
+                    ->whereNull('return_date')
+                    ->orderByRaw("CASE WHEN status = 'late' THEN 0 ELSE 1 END"),
             )
             ->latest('id')
             ->paginate($filters['per_page'] ?? 15)

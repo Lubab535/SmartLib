@@ -10,6 +10,7 @@ import 'package:lib_smart/features/admin/returns/presentation/widgets/return_loa
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class AdminReturnsScreen extends ConsumerWidget {
   const AdminReturnsScreen({super.key});
@@ -40,8 +41,14 @@ class AdminReturnsScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Pengembalian dicatat'),
-        content: Text(
-          'Status: ${result.statusLabel}\nDenda dari server: ${formatRupiah(result.fineAmount)}',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            StatusBadge(status: result.status),
+            const SizedBox(height: AppTheme.spacingSmall),
+            Text('Denda dari server: ${formatRupiah(result.fineAmount)}'),
+          ],
         ),
         actions: [
           TextButton(

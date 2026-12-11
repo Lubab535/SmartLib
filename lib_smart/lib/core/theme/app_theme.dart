@@ -22,4 +22,21 @@ class AppTheme {
       ),
     ),
   );
+
+  static final ThemeData dark = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: AppColors.seed,
+      brightness: Brightness.dark,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(fieldRadius),
+      ),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: spacingMedium,
+        vertical: spacingSmall,
+      ),
+    ),
+  );
 }

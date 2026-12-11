@@ -8,18 +8,19 @@ import 'package:lib_smart/features/loans/presentation/widgets/loan_card.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/shared/widgets/status_badge.dart';
 
 class LoanHistoryScreen extends ConsumerWidget {
   const LoanHistoryScreen({super.key});
 
-  static const _statuses = <String, String>{
-    '': 'Semua status',
-    'pending': 'Menunggu persetujuan',
-    'borrowed': 'Sedang dipinjam',
-    'returned': 'Dikembalikan',
-    'late': 'Terlambat',
-    'rejected': 'Ditolak',
-  };
+  static const _statuses = <String?>[
+    null,
+    'pending',
+    'borrowed',
+    'late',
+    'returned',
+    'rejected',
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,20 +30,25 @@ class LoanHistoryScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Riwayat Peminjaman')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spacingMedium),
-            child: DropdownButtonFormField<String>(
-              initialValue: currentStatus ?? '',
-              decoration: const InputDecoration(labelText: 'Filter status'),
-              items: _statuses.entries.map((entry) {
-                return DropdownMenuItem(
-                  value: entry.key,
-                  child: Text(entry.value),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spacingMedium,
+              vertical: AppTheme.spacingSmall,
+            ),
+            child: Row(
+              children: _statuses.map((status) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: AppTheme.spacingSmall),
+                  child: ChoiceChip(
+                    label: Text(StatusBadge.filterLabelFor(status)),
+                    selected: currentStatus == status,
+                    onSelected: (selected) => ref
+                        .read(loansProvider.notifier)
+                        .setStatus(selected ? status : null),
+                  ),
                 );
               }).toList(),
-              onChanged: (value) => ref
-                  .read(loansProvider.notifier)
-                  .setStatus(value == null || value.isEmpty ? null : value),
             ),
           ),
           Expanded(

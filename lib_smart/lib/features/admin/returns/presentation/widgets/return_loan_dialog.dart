@@ -3,6 +3,7 @@ import 'package:lib_smart/core/network/api_exception.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/admin/loan_requests/data/models/admin_transaction_model.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
+import 'package:lib_smart/shared/widgets/overdue_notice.dart';
 
 typedef SubmitReturn = Future<AdminTransactionModel> Function(
   Map<int, String> conditions,
@@ -56,8 +57,7 @@ class _ReturnLoanDialogState extends State<ReturnLoanDialog> {
 
     try {
       final conditions = _controllers.map(
-        (itemId, controller) =>
-            MapEntry(itemId, controller.text.trim()),
+        (itemId, controller) => MapEntry(itemId, controller.text.trim()),
       );
       final result = await widget.onSubmit(conditions);
       if (mounted) {
@@ -88,6 +88,14 @@ class _ReturnLoanDialogState extends State<ReturnLoanDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (widget.transaction.isOverdue &&
+                    widget.transaction.returnDate == null) ...[
+                  OverdueNotice(
+                    lateDays: widget.transaction.lateDays,
+                    estimatedFine: widget.transaction.estimatedFine,
+                  ),
+                  const SizedBox(height: AppTheme.spacingMedium),
+                ],
                 for (final detail in widget.transaction.details) ...[
                   Text(
                     '${detail.book?.title ?? 'Buku'} (jumlah ${detail.quantity})',
@@ -101,15 +109,13 @@ class _ReturnLoanDialogState extends State<ReturnLoanDialog> {
                       hintText: 'Contoh: baik, sampul rusak',
                     ),
                     maxLength: 50,
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty
+                    validator: (value) => value == null || value.trim().isEmpty
                         ? 'Kondisi buku wajib diisi.'
                         : null,
                   ),
                   const SizedBox(height: AppTheme.spacingMedium),
                 ],
-                if (_errorMessage != null)
-                  ErrorView(message: _errorMessage!),
+                if (_errorMessage != null) ErrorView(message: _errorMessage!),
               ],
             ),
           ),

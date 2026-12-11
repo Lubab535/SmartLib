@@ -68,7 +68,7 @@ void main() {
           ],
         });
 
-        expect(loan.statusLabel, 'Terlambat');
+        expect(loan.status, 'late');
         expect(loan.dueDate, DateTime(2026, 11, 10));
         expect(loan.fineAmount, 2000);
         expect(loan.isOverdue, isFalse);
@@ -77,6 +77,20 @@ void main() {
         expect(loan.details.single.book?.title, 'Laut Bercerita');
       },
     );
+
+    test('uses safe defaults for missing overdue estimate fields', () {
+      final loan = LoanModel.fromJson({
+        'id': 20,
+        'status': 'borrowed',
+        'is_overdue': null,
+        'late_days': null,
+        'estimated_fine': null,
+      });
+
+      expect(loan.isOverdue, isFalse);
+      expect(loan.lateDays, 0);
+      expect(loan.estimatedFine, 0);
+    });
 
     test(
       'parses unread dashboard count and marks notification read locally',

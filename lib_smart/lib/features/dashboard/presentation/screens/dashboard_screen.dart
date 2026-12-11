@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lib_smart/core/network/api_exception.dart';
+import 'package:lib_smart/core/theme/app_colors.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/core/utils/date_formatter.dart';
 import 'package:lib_smart/features/auth/providers/auth_provider.dart';
@@ -22,8 +23,7 @@ class DashboardScreen extends ConsumerWidget {
     final dashboard = ref.watch(dashboardProvider);
     final user = ref.watch(authProvider).asData?.value;
     final isAdmin = user?.isAdmin == true;
-    final unreadCount =
-        dashboard.asData?.value.unreadNotifications ?? 0;
+    final unreadCount = dashboard.asData?.value.unreadNotifications ?? 0;
     return Scaffold(
       appBar: AppBar(
         title: Text(isAdmin ? 'Dashboard Admin' : 'Dashboard Anggota'),
@@ -104,6 +104,21 @@ class _UserSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final daysUntilDue = summary.nearestDue == null
+        ? null
+        : DateUtils.dateOnly(summary.nearestDue!)
+              .difference(DateUtils.dateOnly(DateTime.now()))
+              .inDays;
+    final isOverdue = daysUntilDue != null && daysUntilDue < 0;
+    final isDueSoon =
+        daysUntilDue != null && daysUntilDue >= 0 && daysUntilDue <= 1;
+    final soonScheme = ColorScheme.fromSeed(
+      seedColor: AppColors.pendingStatusSeed,
+      brightness: scheme.brightness,
+    );
+
     return Column(
       children: [
         _SummaryTile(
@@ -122,6 +137,16 @@ class _UserSummary extends StatelessWidget {
               ? 'Tidak ada'
               : formatDate(summary.nearestDue!),
           icon: Icons.event_available,
+          backgroundColor: isOverdue
+              ? scheme.errorContainer
+              : isDueSoon
+              ? soonScheme.primaryContainer
+              : null,
+          contentColor: isOverdue
+              ? scheme.onErrorContainer
+              : isDueSoon
+              ? soonScheme.onPrimaryContainer
+              : null,
         ),
       ],
     );
@@ -135,13 +160,43 @@ class _AdminSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final lateColor = summary.lateTransactions > 0
+        ? scheme.errorContainer
+        : null;
+    final lateContentColor = summary.lateTransactions > 0
+        ? scheme.onErrorContainer
+        : null;
+
     return Column(
       children: [
-        _SummaryTile(label: 'Total buku', value: '${summary.totalBooks}', icon: Icons.menu_book),
-        _SummaryTile(label: 'Kategori', value: '${summary.totalCategories}', icon: Icons.category),
-        _SummaryTile(label: 'Pengajuan pending', value: '${summary.pendingRequests}', icon: Icons.pending_actions),
-        _SummaryTile(label: 'Buku sedang dipinjam', value: '${summary.borrowedBooks}', icon: Icons.bookmark),
-        _SummaryTile(label: 'Transaksi terlambat', value: '${summary.lateTransactions}', icon: Icons.warning_amber),
+        _SummaryTile(
+          label: 'Total buku',
+          value: '${summary.totalBooks}',
+          icon: Icons.menu_book,
+        ),
+        _SummaryTile(
+          label: 'Kategori',
+          value: '${summary.totalCategories}',
+          icon: Icons.category,
+        ),
+        _SummaryTile(
+          label: 'Pengajuan pending',
+          value: '${summary.pendingRequests}',
+          icon: Icons.pending_actions,
+        ),
+        _SummaryTile(
+          label: 'Buku sedang dipinjam',
+          value: '${summary.borrowedBooks}',
+          icon: Icons.bookmark,
+        ),
+        _SummaryTile(
+          label: 'Transaksi terlambat',
+          value: '${summary.lateTransactions}',
+          icon: Icons.warning_amber,
+          backgroundColor: lateColor,
+          contentColor: lateContentColor,
+        ),
       ],
     );
   }
@@ -152,19 +207,32 @@ class _SummaryTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
+    this.backgroundColor,
+    this.contentColor,
   });
 
   final String label;
   final String value;
   final IconData icon;
+  final Color? backgroundColor;
+  final Color? contentColor;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: backgroundColor,
       child: ListTile(
-        leading: Icon(icon),
-        title: Text(label),
-        trailing: Text(value, style: Theme.of(context).textTheme.titleMedium),
+        leading: Icon(icon, color: contentColor),
+        title: Text(
+          label,
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: contentColor),
+        ),
+        trailing: Text(
+          value,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: contentColor),
+        ),
       ),
     );
   }

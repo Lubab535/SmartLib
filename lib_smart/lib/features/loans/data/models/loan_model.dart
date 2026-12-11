@@ -67,15 +67,6 @@ class LoanModel {
   final DateTime? returnDate;
   final List<LoanDetailModel> details;
 
-  String get statusLabel => switch (status) {
-    'pending' => 'Menunggu persetujuan',
-    'borrowed' => 'Sedang dipinjam',
-    'returned' => 'Dikembalikan',
-    'late' => 'Terlambat',
-    'rejected' => 'Ditolak',
-    _ => status,
-  };
-
   factory LoanModel.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     if (id is! num || json['status'] is! String) {
@@ -98,7 +89,7 @@ class LoanModel {
       fineAmount: _number(json['fine_amount']),
       isOverdue: json['is_overdue'] == true,
       lateDays: _integer(json['late_days']),
-      estimatedFine: _number(json['estimated_fine'] ?? json['fine_amount']),
+      estimatedFine: _number(json['estimated_fine']),
       loanDate: _date(json['loan_date']),
       dueDate: _date(json['due_date']),
       returnDate: _date(json['return_date']),
