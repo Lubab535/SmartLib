@@ -10,7 +10,6 @@ import 'package:lib_smart/features/dashboard/data/models/dashboard_model.dart';
 import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
 import 'package:lib_smart/features/dashboard/presentation/widgets/admin_dashboard_actions.dart';
 import 'package:lib_smart/features/dashboard/presentation/widgets/dashboard_action_tile.dart';
-import 'package:lib_smart/shared/widgets/app_button.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
 import 'package:lib_smart/shared/widgets/notification_badge_button.dart';
@@ -84,11 +83,6 @@ class DashboardScreen extends ConsumerWidget {
                   badgeCount: summary.unreadNotifications,
                 ),
               ],
-              const SizedBox(height: AppTheme.spacingMedium),
-              AppButton(
-                label: 'Keluar',
-                onPressed: () => ref.read(authProvider.notifier).logout(),
-              ),
             ],
           ),
         ),

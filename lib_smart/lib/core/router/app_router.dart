@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
-import 'package:lib_smart/features/auth/presentation/screens/login_screen.dart';
-import 'package:lib_smart/features/auth/presentation/screens/register_screen.dart';
-import 'package:lib_smart/features/auth/providers/auth_provider.dart';
 import 'package:lib_smart/features/admin/books/data/models/admin_book_model.dart';
 import 'package:lib_smart/features/admin/books/presentation/screens/admin_book_form_screen.dart';
 import 'package:lib_smart/features/admin/books/presentation/screens/admin_books_screen.dart';
 import 'package:lib_smart/features/admin/categories/presentation/screens/admin_categories_screen.dart';
 import 'package:lib_smart/features/admin/loan_requests/presentation/screens/admin_loan_requests_screen.dart';
 import 'package:lib_smart/features/admin/loan_requests/presentation/screens/admin_transactions_screen.dart';
+import 'package:lib_smart/features/admin/more/presentation/screens/admin_more_screen.dart';
 import 'package:lib_smart/features/admin/returns/presentation/screens/admin_returns_screen.dart';
+import 'package:lib_smart/features/auth/presentation/screens/login_screen.dart';
+import 'package:lib_smart/features/auth/presentation/screens/profile_screen.dart';
+import 'package:lib_smart/features/auth/presentation/screens/register_screen.dart';
+import 'package:lib_smart/features/auth/providers/auth_provider.dart';
 import 'package:lib_smart/features/catalog/presentation/screens/book_detail_screen.dart';
 import 'package:lib_smart/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:lib_smart/features/catalog/presentation/screens/categories_screen.dart';
@@ -22,6 +24,7 @@ import 'package:lib_smart/features/loans/presentation/screens/loan_request_scree
 import 'package:lib_smart/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
+import 'package:lib_smart/core/router/app_navigation_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -70,21 +73,120 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
       ),
-      GoRoute(
-        path: '/dashboard',
-        builder: (context, state) => const DashboardScreen(),
-      ),
-      GoRoute(
-        path: '/admin/dashboard',
-        builder: (context, state) => const DashboardScreen(),
-      ),
-      GoRoute(
-        path: '/admin/categories',
-        builder: (context, state) => const AdminCategoriesScreen(),
-      ),
-      GoRoute(
-        path: '/admin/books',
-        builder: (context, state) => const AdminBooksScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AppNavigationShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/dashboard',
+                builder: (context, state) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/catalog',
+                builder: (context, state) => CatalogScreen(
+                  categoryId: int.tryParse(
+                    state.uri.queryParameters['category_id'] ?? '',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/loans',
+                builder: (context, state) => const LoanHistoryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/notifications',
+                builder: (context, state) => const NotificationsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/dashboard',
+                builder: (context, state) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/books',
+                builder: (context, state) => const AdminBooksScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/transactions',
+                builder: (context, state) => const AdminTransactionsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/returns',
+                builder: (context, state) => const AdminReturnsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/more',
+                builder: (context, state) => const AdminMoreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/categories',
+                builder: (context, state) => const AdminCategoriesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/loan-requests',
+                builder: (context, state) => const AdminLoanRequestsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/categories',
+                builder: (context, state) => const CategoriesScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/admin/books/new',
@@ -94,30 +196,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/admin/books/:itemId/edit',
         builder: (context, state) =>
             AdminBookFormScreen(book: state.extra as AdminBookModel?),
-      ),
-      GoRoute(
-        path: '/admin/loan-requests',
-        builder: (context, state) => const AdminLoanRequestsScreen(),
-      ),
-      GoRoute(
-        path: '/admin/returns',
-        builder: (context, state) => const AdminReturnsScreen(),
-      ),
-      GoRoute(
-        path: '/admin/transactions',
-        builder: (context, state) => const AdminTransactionsScreen(),
-      ),
-      GoRoute(
-        path: '/catalog',
-        builder: (context, state) => CatalogScreen(
-          categoryId: int.tryParse(
-            state.uri.queryParameters['category_id'] ?? '',
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/categories',
-        builder: (context, state) => const CategoriesScreen(),
       ),
       GoRoute(
         path: '/books/:itemId',
@@ -133,18 +211,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: '/loans',
-        builder: (context, state) => const LoanHistoryScreen(),
-      ),
-      GoRoute(
         path: '/loans/:loanId',
         builder: (context, state) => LoanDetailScreen(
           loanId: int.parse(state.pathParameters['loanId']!),
         ),
-      ),
-      GoRoute(
-        path: '/notifications',
-        builder: (context, state) => const NotificationsScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

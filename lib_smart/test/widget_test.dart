@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lib_smart/app.dart';
@@ -72,6 +73,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dashboard Admin'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+      hasLength(5),
+    );
   });
 
   testWidgets('user is redirected to the member dashboard', (tester) async {
@@ -87,5 +93,52 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dashboard Anggota'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+      hasLength(5),
+    );
+  });
+
+  testWidgets('member can open profile from bottom navigation', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(_UserAuthNotifier.new),
+          dashboardProvider.overrideWith((ref) async => dashboardSummary),
+        ],
+        child: const App(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profil'), findsNWidgets(2));
+    expect(find.text('Anggota'), findsNWidgets(3));
+    expect(find.text('user@libsmart.test'), findsOneWidget);
+    expect(find.text('Keluar'), findsOneWidget);
+  });
+
+  testWidgets('admin more tab provides profile and category routes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(_AdminAuthNotifier.new),
+          dashboardProvider.overrideWith((ref) async => dashboardSummary),
+        ],
+        child: const App(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lainnya'), findsNWidgets(2));
+    expect(find.text('Kategori'), findsOneWidget);
+    expect(find.text('Pengajuan peminjaman'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
   });
 }
