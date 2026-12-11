@@ -7,6 +7,8 @@ import 'package:lib_smart/features/dashboard/data/models/dashboard_model.dart';
 import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
 import 'package:lib_smart/features/auth/data/models/user_model.dart';
 import 'package:lib_smart/features/auth/providers/auth_provider.dart';
+import 'package:lib_smart/features/loans/data/models/loan_model.dart';
+import 'package:lib_smart/features/loans/providers/loans_provider.dart';
 
 class _MemoryTokenStorage extends TokenStorage {
   @override
@@ -30,6 +32,35 @@ class _UserAuthNotifier extends AuthNotifier {
     name: 'Anggota',
     email: 'user@libsmart.test',
     role: 'user',
+  );
+}
+
+class _EmptyLoansNotifier extends LoansNotifier {
+  @override
+  Future<LoansState> build() async => const LoansState();
+}
+
+class _LoansWithDueNotifier extends LoansNotifier {
+  @override
+  Future<LoansState> build() async => LoansState(
+    loans: [
+      LoanModel(
+        id: 8,
+        status: 'late',
+        fineAmount: 0,
+        isOverdue: true,
+        lateDays: 3,
+        estimatedFine: 3000,
+        dueDate: DateTime(2026, 12, 8),
+        details: [
+          LoanDetailModel(
+            itemId: 2,
+            quantity: 1,
+            book: LoanBookModel(title: 'Buku Jatuh Tempo'),
+          ),
+        ],
+      ),
+    ],
   );
 }
 
@@ -72,7 +103,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard Admin'), findsOneWidget);
+    expect(find.text('Halo, Admin'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
@@ -86,13 +117,14 @@ void main() {
         overrides: [
           authProvider.overrideWith(_UserAuthNotifier.new),
           dashboardProvider.overrideWith((ref) async => dashboardSummary),
+          loansProvider.overrideWith(_EmptyLoansNotifier.new),
         ],
         child: const App(),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard Anggota'), findsOneWidget);
+    expect(find.text('Halo, Anggota'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
@@ -106,6 +138,7 @@ void main() {
         overrides: [
           authProvider.overrideWith(_UserAuthNotifier.new),
           dashboardProvider.overrideWith((ref) async => dashboardSummary),
+          loansProvider.overrideWith(_EmptyLoansNotifier.new),
         ],
         child: const App(),
       ),
@@ -118,6 +151,33 @@ void main() {
     expect(find.text('Anggota'), findsNWidgets(3));
     expect(find.text('user@libsmart.test'), findsOneWidget);
     expect(find.text('Keluar'), findsOneWidget);
+  });
+
+  testWidgets('member dashboard shows active loans from existing provider', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(_UserAuthNotifier.new),
+          dashboardProvider.overrideWith((ref) async => dashboardSummary),
+          loansProvider.overrideWith(_LoansWithDueNotifier.new),
+        ],
+        child: const App(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Jatuh tempo segera'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jatuh tempo segera'), findsOneWidget);
+    expect(find.text('Buku Jatuh Tempo'), findsOneWidget);
+    expect(find.textContaining('Terlambat 3 hari'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('admin more tab provides profile and category routes', (
