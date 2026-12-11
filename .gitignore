@@ -1,5 +1,10 @@
 *.log
 .DS_Store
+.claude/
+AGENTS.md
+CLAUDE.md
+.mcp.json
+boost.json
 .env
 .env.backup
 .env.production
