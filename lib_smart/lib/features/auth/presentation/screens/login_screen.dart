@@ -5,9 +5,10 @@ import 'package:lib_smart/core/network/api_exception.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/core/utils/validators.dart';
 import 'package:lib_smart/features/auth/providers/auth_provider.dart';
+import 'package:lib_smart/features/auth/presentation/widgets/auth_brand_header.dart';
+import 'package:lib_smart/features/auth/presentation/widgets/auth_error_message.dart';
 import 'package:lib_smart/shared/widgets/app_button.dart';
 import 'package:lib_smart/shared/widgets/app_text_field.dart';
-import 'package:lib_smart/shared/widgets/error_view.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -32,10 +33,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    await ref.read(authProvider.notifier).login(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
+    await ref
+        .read(authProvider.notifier)
+        .login(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
   }
 
   @override
@@ -49,50 +52,71 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         : 'Login tidak berhasil. Silakan coba lagi.';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Masuk')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppTheme.spacingLarge),
-            child: Form(
-              key: _formKey,
+            padding: const EdgeInsets.all(AppTheme.spacingMedium),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppTheme.authFormMaxWidth,
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Masuk ke LibSmart',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
-                  ),
+                  const AuthBrandHeader(),
                   const SizedBox(height: AppTheme.spacingLarge),
-                  AppTextField(
-                    controller: _emailController,
-                    label: 'Email',
-                    validator: emailValidator,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.username],
+                  Card(
+                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppTheme.spacingLarge),
+                      child: AutofillGroup(
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Masuk ke LibSmart',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: AppTheme.spacingLarge),
+                              AppTextField(
+                                controller: _emailController,
+                                label: 'Email',
+                                validator: emailValidator,
+                                prefixIcon: Icons.email_outlined,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.username],
+                              ),
+                              const SizedBox(height: AppTheme.spacingMedium),
+                              AppTextField(
+                                controller: _passwordController,
+                                label: 'Kata sandi',
+                                validator: passwordValidator,
+                                obscureText: true,
+                                prefixIcon: Icons.lock_outline,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.password],
+                                onFieldSubmitted: (_) => _submit(),
+                              ),
+                              if (errorMessage != null) ...[
+                                const SizedBox(height: AppTheme.spacingMedium),
+                                AuthErrorMessage(message: errorMessage),
+                              ],
+                              const SizedBox(height: AppTheme.spacingLarge),
+                              AppButton(
+                                label: 'Masuk',
+                                isLoading: authState.isLoading,
+                                onPressed: _submit,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: AppTheme.spacingMedium),
-                  AppTextField(
-                    controller: _passwordController,
-                    label: 'Kata sandi',
-                    validator: passwordValidator,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
-                  if (errorMessage != null) ...[
-                    const SizedBox(height: AppTheme.spacingMedium),
-                    ErrorView(message: errorMessage),
-                  ],
-                  const SizedBox(height: AppTheme.spacingLarge),
-                  AppButton(
-                    label: 'Masuk',
-                    isLoading: authState.isLoading,
-                    onPressed: _submit,
-                  ),
+                  const SizedBox(height: AppTheme.spacingSmall),
                   TextButton(
                     onPressed: () => context.go('/register'),
                     child: const Text('Belum punya akun? Daftar'),

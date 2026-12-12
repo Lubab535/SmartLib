@@ -29,6 +29,9 @@ class AppTheme {
   static const double bookDetailCoverHeight = 360;
   static const double bookDetailCoverMaxWidth = 320;
   static const double bookDetailInfoChipMaxWidth = 240;
+  static const double authFormMaxWidth = 480;
+  static const double authLogoSize = 80;
+  static const double authLogoIconSize = 40;
 
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);
