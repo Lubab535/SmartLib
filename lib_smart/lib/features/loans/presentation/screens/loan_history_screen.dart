@@ -6,6 +6,7 @@ import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/loans/data/models/loan_model.dart';
 import 'package:lib_smart/features/loans/providers/loans_provider.dart';
 import 'package:lib_smart/features/loans/presentation/widgets/loan_card.dart';
+import 'package:lib_smart/shared/widgets/animated_content.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/responsive_body.dart';
@@ -57,71 +58,78 @@ class LoanHistoryScreen extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: loans.when(
-                loading: () => const SkeletonList(),
-                error: (error, stackTrace) => ErrorView(
-                  message: error is ApiException
-                      ? error.message
-                      : 'Riwayat belum dapat dimuat. Coba kembali.',
-                  onRetry: () => ref.read(loansProvider.notifier).refresh(),
-                ),
-                data: (state) => LayoutBuilder(
-                  builder: (context, constraints) {
-                    final entries = _loanEntries(
-                      state.loans,
-                      groupSections: currentStatus == null,
-                    );
-                    final itemCount = entries.isEmpty
-                        ? 1
-                        : entries.length + (state.hasMore ? 1 : 0);
+              child: AnimatedContent(
+                stateKey: loans.isLoading
+                    ? 'loading'
+                    : loans.hasError
+                    ? 'error'
+                    : 'data',
+                child: loans.when(
+                  loading: () => const SkeletonList(),
+                  error: (error, stackTrace) => ErrorView(
+                    message: error is ApiException
+                        ? error.message
+                        : 'Riwayat belum dapat dimuat. Coba kembali.',
+                    onRetry: () => ref.read(loansProvider.notifier).refresh(),
+                  ),
+                  data: (state) => LayoutBuilder(
+                    builder: (context, constraints) {
+                      final entries = _loanEntries(
+                        state.loans,
+                        groupSections: currentStatus == null,
+                      );
+                      final itemCount = entries.isEmpty
+                          ? 1
+                          : entries.length + (state.hasMore ? 1 : 0);
 
-                    return RefreshIndicator(
-                      onRefresh: () =>
-                          ref.read(loansProvider.notifier).refresh(),
-                      child: ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppTheme.spacingSmall,
-                        ),
-                        itemCount: itemCount,
-                        itemBuilder: (context, index) {
-                          if (entries.isEmpty) {
-                            return SizedBox(
-                              height: constraints.maxHeight,
-                              child: const EmptyView(
-                                message: 'Belum ada riwayat peminjaman untuk status ini.',
-                              ),
-                            );
-                          }
-                          if (index >= entries.length) {
-                            return _loadMoreFooter(ref, state);
-                          }
+                      return RefreshIndicator(
+                        onRefresh: () =>
+                            ref.read(loansProvider.notifier).refresh(),
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppTheme.spacingSmall,
+                          ),
+                          itemCount: itemCount,
+                          itemBuilder: (context, index) {
+                            if (entries.isEmpty) {
+                              return SizedBox(
+                                height: constraints.maxHeight,
+                                child: const EmptyView(
+                                  message: 'Belum ada riwayat peminjaman untuk status ini.',
+                                ),
+                              );
+                            }
+                            if (index >= entries.length) {
+                              return _loadMoreFooter(ref, state);
+                            }
 
-                          final entry = entries[index];
-                          final sectionTitle = entry.sectionTitle;
-                          if (sectionTitle != null) {
+                            final entry = entries[index];
+                            final sectionTitle = entry.sectionTitle;
+                            if (sectionTitle != null) {
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppTheme.spacingMedium,
+                                  bottom: AppTheme.spacingSmall,
+                                ),
+                                child: SectionHeader(title: sectionTitle),
+                              );
+                            }
+                            final loan = entry.loan!;
                             return Padding(
                               padding: const EdgeInsets.only(
-                                top: AppTheme.spacingMedium,
                                 bottom: AppTheme.spacingSmall,
                               ),
-                              child: SectionHeader(title: sectionTitle),
+                              child: LoanCard(
+                                loan: loan,
+                                onTap: () => context.push('/loans/${loan.id}'),
+                              ),
                             );
-                          }
-                          final loan = entry.loan!;
-                          return Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppTheme.spacingSmall,
-                            ),
-                            child: LoanCard(
-                              loan: loan,
-                              onTap: () => context.push('/loans/${loan.id}'),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/catalog/data/models/item_model.dart';
 import 'package:lib_smart/features/catalog/providers/catalog_provider.dart';
 import 'package:lib_smart/shared/widgets/app_button.dart';
+import 'package:lib_smart/shared/widgets/animated_content.dart';
 import 'package:lib_smart/shared/widgets/book_cover_image.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
@@ -54,15 +55,22 @@ class BookDetailScreen extends ConsumerWidget {
                 ),
               ),
             ),
-      body: item.when(
-        loading: () => const LoadingView(message: 'Memuat detail buku...'),
-        error: (error, stackTrace) => ErrorView(
-          message: error is ApiException
-              ? error.message
-              : 'Detail buku belum dapat dimuat.',
-          onRetry: () => ref.invalidate(itemProvider(itemId)),
+      body: AnimatedContent(
+        stateKey: item.isLoading
+            ? 'loading'
+            : item.hasError
+            ? 'error'
+            : 'data',
+        child: item.when(
+          loading: () => const LoadingView(message: 'Memuat detail buku...'),
+          error: (error, stackTrace) => ErrorView(
+            message: error is ApiException
+                ? error.message
+                : 'Detail buku belum dapat dimuat.',
+            onRetry: () => ref.invalidate(itemProvider(itemId)),
+          ),
+          data: (book) => _BookDetailContent(book: book),
         ),
-        data: (book) => _BookDetailContent(book: book),
       ),
     );
   }

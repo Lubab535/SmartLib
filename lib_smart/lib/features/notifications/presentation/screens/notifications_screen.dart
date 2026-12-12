@@ -6,6 +6,7 @@ import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
 import 'package:lib_smart/features/notifications/presentation/widgets/notification_card.dart';
 import 'package:lib_smart/features/notifications/providers/notifications_provider.dart';
+import 'package:lib_smart/shared/widgets/animated_content.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/responsive_body.dart';
@@ -35,59 +36,66 @@ class NotificationsScreen extends ConsumerWidget {
         ),
       ),
       body: ResponsiveBody(
-        child: notifications.when(
-          loading: () => const SkeletonList(),
-          error: (error, stackTrace) => ErrorView(
-            message: error is ApiException
-                ? error.message
-                : 'Notifikasi belum dapat dimuat. Coba kembali.',
-            onRetry: () => ref.invalidate(notificationsProvider),
-          ),
-          data: (items) {
-            if (items.isEmpty) {
-              return const EmptyView(message: 'Belum ada notifikasi.');
-            }
-            return RefreshIndicator(
-              onRefresh: () async {
-                ref.invalidate(notificationsProvider);
-                await ref.read(notificationsProvider.future);
-              },
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppTheme.spacingMedium,
-                ),
-                itemCount: items.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppTheme.spacingSmall),
-                itemBuilder: (context, index) {
-                  final notification = items[index];
-                  return NotificationCard(
-                    notification: notification,
-                    onTap: () async {
-                      try {
-                        await ref
-                            .read(notificationsProvider.notifier)
-                            .markRead(notification.id);
-                        final transactionId = notification.transactionId;
-                        if (transactionId != null && context.mounted) {
-                          context.push('/loans/$transactionId');
-                        }
-                      } catch (error) {
-                        if (!context.mounted) {
-                          return;
-                        }
-                        final message = error is ApiException
-                            ? error.message
-                            : 'Notifikasi belum dapat ditandai dibaca.';
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(message)));
-                      }
-                    },
-                  );
+        child: AnimatedContent(
+          stateKey: notifications.isLoading
+              ? 'loading'
+              : notifications.hasError
+              ? 'error'
+              : 'data',
+          child: notifications.when(
+            loading: () => const SkeletonList(),
+            error: (error, stackTrace) => ErrorView(
+              message: error is ApiException
+                  ? error.message
+                  : 'Notifikasi belum dapat dimuat. Coba kembali.',
+              onRetry: () => ref.invalidate(notificationsProvider),
+            ),
+            data: (items) {
+              if (items.isEmpty) {
+                return const EmptyView(message: 'Belum ada notifikasi.');
+              }
+              return RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(notificationsProvider);
+                  await ref.read(notificationsProvider.future);
                 },
-              ),
-            );
-          },
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppTheme.spacingMedium,
+                  ),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppTheme.spacingSmall),
+                  itemBuilder: (context, index) {
+                    final notification = items[index];
+                    return NotificationCard(
+                      notification: notification,
+                      onTap: () async {
+                        try {
+                          await ref
+                              .read(notificationsProvider.notifier)
+                              .markRead(notification.id);
+                          final transactionId = notification.transactionId;
+                          if (transactionId != null && context.mounted) {
+                            context.push('/loans/$transactionId');
+                          }
+                        } catch (error) {
+                          if (!context.mounted) {
+                            return;
+                          }
+                          final message = error is ApiException
+                              ? error.message
+                              : 'Notifikasi belum dapat ditandai dibaca.';
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(content: Text(message)));
+                        }
+                      },
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

@@ -246,6 +246,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('dark dashboard fits a narrow screen without overflow', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(360, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(_UserAuthNotifier.new),
+          dashboardProvider.overrideWith((ref) async => dashboardSummary),
+          loansProvider.overrideWith(_EmptyLoansNotifier.new),
+        ],
+        child: const App(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
+      Brightness.dark,
+    );
+    expect(find.text('Halo, Anggota'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('admin more tab provides profile and category routes', (
     tester,
   ) async {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/libsmart_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_libsmart_mark</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/libsmart_splash_background</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:colorAccent">@color/libsmart_primary</item>
+    </style>
+</resources>

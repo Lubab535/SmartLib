@@ -9,6 +9,7 @@ import 'package:lib_smart/features/dashboard/presentation/widgets/dashboard_quic
 import 'package:lib_smart/features/dashboard/presentation/widgets/dashboard_stats_grid.dart';
 import 'package:lib_smart/features/dashboard/presentation/widgets/upcoming_loans_section.dart';
 import 'package:lib_smart/features/dashboard/providers/dashboard_provider.dart';
+import 'package:lib_smart/shared/widgets/animated_content.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/loading_view.dart';
 import 'package:lib_smart/shared/widgets/responsive_body.dart';
@@ -26,21 +27,28 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Beranda')),
       body: ResponsiveBody(
-        child: dashboard.when(
-          loading: () => const LoadingView(message: 'Memuat ringkasan...'),
-          error: (error, stackTrace) => ErrorView(
-            message: error is ApiException ? error.message : 'Dashboard belum dapat dimuat. Periksa koneksi lalu coba lagi.',
-            onRetry: () => ref.invalidate(dashboardProvider),
-          ),
-          data: (summary) => RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(dashboardProvider);
-              await ref.read(dashboardProvider.future);
-            },
-            child: _DashboardContent(
-              name: user?.name ?? '',
-              isAdmin: isAdmin,
-              summary: summary,
+        child: AnimatedContent(
+          stateKey: dashboard.isLoading
+              ? 'loading'
+              : dashboard.hasError
+              ? 'error'
+              : 'data',
+          child: dashboard.when(
+            loading: () => const LoadingView(message: 'Memuat ringkasan...'),
+            error: (error, stackTrace) => ErrorView(
+              message: error is ApiException ? error.message : 'Dashboard belum dapat dimuat. Periksa koneksi lalu coba lagi.',
+              onRetry: () => ref.invalidate(dashboardProvider),
+            ),
+            data: (summary) => RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(dashboardProvider);
+                await ref.read(dashboardProvider.future);
+              },
+              child: _DashboardContent(
+                name: user?.name ?? '',
+                isAdmin: isAdmin,
+                summary: summary,
+              ),
             ),
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:lib_smart/core/network/api_exception.dart';
 import 'package:lib_smart/core/theme/app_theme.dart';
 import 'package:lib_smart/features/catalog/providers/catalog_provider.dart';
 import 'package:lib_smart/features/catalog/presentation/widgets/catalog_results.dart';
+import 'package:lib_smart/shared/widgets/animated_content.dart';
 import 'package:lib_smart/shared/widgets/empty_view.dart';
 import 'package:lib_smart/shared/widgets/error_view.dart';
 import 'package:lib_smart/shared/widgets/responsive_body.dart';
@@ -164,27 +165,34 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               ),
             ),
             Expanded(
-              child: catalog.when(
-                loading: () => const SkeletonList(),
-                error: (error, stackTrace) => ErrorView(
-                  message: error is ApiException ? error.message : 'Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.',
-                  onRetry: _applyFilters,
-                ),
-                data: (state) {
-                  if (state.items.isEmpty) {
-                    return const EmptyView(
-                      message: 'Buku tidak ditemukan. Coba kata kunci atau kategori lain.',
+              child: AnimatedContent(
+                stateKey: catalog.isLoading
+                    ? 'loading'
+                    : catalog.hasError
+                    ? 'error'
+                    : 'data',
+                child: catalog.when(
+                  loading: () => const SkeletonList(),
+                  error: (error, stackTrace) => ErrorView(
+                    message: error is ApiException ? error.message : 'Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.',
+                    onRetry: _applyFilters,
+                  ),
+                  data: (state) {
+                    if (state.items.isEmpty) {
+                      return const EmptyView(
+                        message: 'Buku tidak ditemukan. Coba kata kunci atau kategori lain.',
+                      );
+                    }
+                    return CatalogResults(
+                      state: state,
+                      controller: _scrollController,
+                      isGrid: _isGrid,
+                      onLoadMore: () => ref
+                          .read(catalogProvider(widget.categoryId).notifier)
+                          .loadMore(),
                     );
-                  }
-                  return CatalogResults(
-                    state: state,
-                    controller: _scrollController,
-                    isGrid: _isGrid,
-                    onLoadMore: () => ref
-                        .read(catalogProvider(widget.categoryId).notifier)
-                        .loadMore(),
-                  );
-                },
+                  },
+                ),
               ),
             ),
           ],

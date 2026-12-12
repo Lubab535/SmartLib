@@ -32,6 +32,11 @@ class AppTheme {
   static const double authFormMaxWidth = 480;
   static const double authLogoSize = 80;
   static const double authLogoIconSize = 40;
+  static const Duration transitionDuration = Duration(milliseconds: 220);
+  static const Duration statValueTransitionDuration = Duration(
+    milliseconds: 280,
+  );
+  static const Offset transitionOffset = Offset(0, 0.02);
 
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);
