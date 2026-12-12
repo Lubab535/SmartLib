@@ -14,6 +14,7 @@ class AppTheme {
   static const double radiusLarge = 20;
   static const double radiusXLarge = 24;
   static const double radiusPill = 100;
+  static const double radiusBookCover = 16;
   static const double buttonHeight = 52;
   static const double dashboardStatMaxCrossAxisExtent = 340;
   static const double dashboardStatMainAxisExtent = 128;
@@ -21,6 +22,13 @@ class AppTheme {
   static const double quickActionMainAxisExtent = 120;
   static const double catalogBookMaxCrossAxisExtent = 200;
   static const double catalogBookTextAreaHeight = 104;
+  static const double catalogBookCoverAspectRatio = 3 / 4;
+  static const double catalogListCoverWidth = 72;
+  static const double catalogListCoverHeight = 100;
+  static const double catalogStockBadgeMinHeight = 24;
+  static const double bookDetailCoverHeight = 360;
+  static const double bookDetailCoverMaxWidth = 320;
+  static const double bookDetailInfoChipMaxWidth = 240;
 
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);

@@ -27,7 +27,9 @@ class CatalogResults extends StatelessWidget {
         builder: (context, constraints) {
           const maxCrossAxisExtent = AppTheme.catalogBookMaxCrossAxisExtent;
           const spacing = AppTheme.spacingSmall;
-          const textAreaHeight = AppTheme.catalogBookTextAreaHeight;
+          final textAreaHeight =
+              AppTheme.catalogBookTextAreaHeight *
+              MediaQuery.textScalerOf(context).scale(1);
           final crossAxisCount =
               (constraints.maxWidth / (maxCrossAxisExtent + spacing)).ceil();
           final itemWidth =

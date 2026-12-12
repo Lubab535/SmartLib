@@ -60,6 +60,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   }
 
   void _scheduleSearch(String value) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), _applyFilters);
   }
@@ -101,50 +102,65 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: AppTheme.spacingSmall),
-              child: TextField(
+              child: SearchBar(
                 controller: _searchController,
                 onChanged: _scheduleSearch,
-                decoration: InputDecoration(
-                  labelText: 'Cari judul atau penulis',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: IconButton(
-                    tooltip: 'Hapus pencarian',
-                    onPressed: () {
-                      _searchController.clear();
-                      _applyFilters();
-                    },
-                    icon: const Icon(Icons.clear),
-                  ),
-                ),
+                hintText: 'Cari judul atau penulis',
+                leading: const Icon(Icons.search),
+                trailing: _searchController.text.isEmpty
+                    ? null
+                    : [
+                        IconButton(
+                          tooltip: 'Hapus pencarian',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                            _applyFilters();
+                          },
+                          icon: const Icon(Icons.clear),
+                        ),
+                      ],
               ),
             ),
             categories.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (_, _) => TextButton(
-                onPressed: () => ref.invalidate(categoriesProvider),
-                child: const Text(
-                  'Kategori belum dapat dimuat. Ketuk untuk mencoba lagi.',
+              loading: () => const Padding(
+                padding: EdgeInsets.all(AppTheme.spacingSmall),
+                child: LinearProgressIndicator(),
+              ),
+              error: (_, _) => Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => ref.invalidate(categoriesProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Kategori gagal dimuat. Coba lagi'),
                 ),
               ),
-              data: (items) => DropdownButtonFormField<int?>(
-                initialValue: _selectedCategoryId,
-                decoration: const InputDecoration(labelText: 'Semua kategori'),
-                items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Semua kategori'),
-                  ),
-                  ...items.map(
-                    (category) => DropdownMenuItem<int?>(
-                      value: category.id,
-                      child: Text(category.name),
+              data: (items) => SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppTheme.spacingSmall,
+                ),
+                child: Row(
+                  children: [
+                    _CategoryFilterChip(
+                      label: 'Semua',
+                      selected: _selectedCategoryId == null,
+                      onSelected: () => _selectCategory(null),
                     ),
-                  ),
-                ],
-                onChanged: (value) {
-                  setState(() => _selectedCategoryId = value);
-                  _applyFilters();
-                },
+                    ...items.map(
+                      (category) => Padding(
+                        padding: const EdgeInsets.only(
+                          left: AppTheme.spacingSmall,
+                        ),
+                        child: _CategoryFilterChip(
+                          label: category.name,
+                          selected: _selectedCategoryId == category.id,
+                          onSelected: () => _selectCategory(category.id),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -174,6 +190,32 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  void _selectCategory(int? categoryId) {
+    setState(() => _selectedCategoryId = categoryId);
+    _applyFilters();
+  }
+}
+
+class _CategoryFilterChip extends StatelessWidget {
+  const _CategoryFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
     );
   }
 }

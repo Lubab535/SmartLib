@@ -17,7 +17,11 @@ class BookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     if (isGrid) {
+      final textAreaHeight =
+          AppTheme.catalogBookTextAreaHeight *
+          MediaQuery.textScalerOf(context).scale(1);
       return Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -30,15 +34,23 @@ class BookCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AspectRatio(
-                    aspectRatio: 3 / 4,
-                    child: BookCoverImage(
-                      imageUrl: item.coverUrl,
-                      fit: BoxFit.cover,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      AppTheme.radiusBookCover,
+                    ),
+                    child: AspectRatio(
+                      aspectRatio: AppTheme.catalogBookCoverAspectRatio,
+                      child: Hero(
+                        tag: 'book-cover-${item.id}',
+                        child: BookCoverImage(
+                          imageUrl: item.coverUrl,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
                   ),
                   SizedBox(
-                    height: AppTheme.catalogBookTextAreaHeight,
+                    height: textAreaHeight,
                     child: Padding(
                       padding: const EdgeInsets.all(AppTheme.spacingSmall),
                       child: Column(
@@ -46,11 +58,24 @@ class BookCard extends StatelessWidget {
                         children: [
                           Text(
                             item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: AppTheme.spacingXSmall),
+                          Text(
+                            item.author,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                          _BookInfo(item: item),
+                          const Spacer(),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: _BookStockBadge(stock: item.stock),
+                          ),
                         ],
                       ),
                     ),
@@ -65,49 +90,107 @@ class BookCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: InkWell(
         onTap: onTap,
-        contentPadding: const EdgeInsets.all(AppTheme.spacingSmall),
-        leading: SizedBox(
-          width: 64,
-          height: 88,
-          child: BookCoverImage(imageUrl: item.coverUrl),
-        ),
-        title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: AppTheme.spacingSmall),
-          child: _BookInfo(item: item),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spacingSmall),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppTheme.radiusBookCover),
+                child: SizedBox(
+                  width: AppTheme.catalogListCoverWidth,
+                  height: AppTheme.catalogListCoverHeight,
+                  child: Hero(
+                    tag: 'book-cover-${item.id}',
+                    child: BookCoverImage(
+                      imageUrl: item.coverUrl,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppTheme.spacingMedium),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: AppTheme.spacingXSmall),
+                    Text(
+                      item.author,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spacingSmall),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Chip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(
+                          item.category?.name ?? 'Kategori tidak tersedia',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spacingXSmall),
+                    _BookStockBadge(stock: item.stock),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _BookInfo extends StatelessWidget {
-  const _BookInfo({required this.item});
+class _BookStockBadge extends StatelessWidget {
+  const _BookStockBadge({required this.stock});
 
-  final ItemModel item;
+  final int stock;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Penulis: ${item.author}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: style,
+    final colorScheme = Theme.of(context).colorScheme;
+    final isAvailable = stock > 0;
+    final badgeColor = isAvailable
+        ? colorScheme.primaryContainer
+        : colorScheme.errorContainer;
+
+    return Container(
+      constraints: const BoxConstraints(
+        minHeight: AppTheme.catalogStockBadgeMinHeight,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spacingSmall,
+        vertical: AppTheme.spacingXSmall,
+      ),
+      decoration: BoxDecoration(
+        color: badgeColor,
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+      ),
+      child: Text(
+        isAvailable ? 'Tersedia $stock' : 'Habis',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: isAvailable
+              ? colorScheme.onPrimaryContainer
+              : colorScheme.onErrorContainer,
         ),
-        Text(
-          'Penerbit: ${item.publisher}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        ),
-        Text('Stok: ${item.stock}', style: style),
-      ],
+      ),
     );
   }
 }
