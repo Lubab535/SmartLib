@@ -32,17 +32,18 @@ class AdminBookCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         isThreeLine: true,
-        trailing: PopupMenuButton<String>(
-          onSelected: (action) {
-            if (action == 'edit') {
-              onEdit();
-            } else {
-              onDelete();
-            }
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit')),
-            PopupMenuItem(value: 'delete', child: Text('Hapus')),
+        trailing: Wrap(
+          children: [
+            IconButton(
+              tooltip: 'Edit buku',
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              tooltip: 'Hapus buku',
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
+            ),
           ],
         ),
       ),
